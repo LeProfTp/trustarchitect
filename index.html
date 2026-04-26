@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRUST ARCHITECT — Extended Edition</title>
+<title>TRUST ARCHITECT — Wirtschafts- und digitale Ethik</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Epilogue:ital,wght@0,300;0,400;0,500;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -233,9 +233,9 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <div class="scr on" id="s-lobby">
   <div class="lobby">
     <div class="logo-big">TRUST<br><span>ARCHITECT</span></div>
-    <div class="tagline">Extended Edition · Wirtschafts- und digitale Ethik</div>
-    <div class="lobby-desc">Du wirst in vier Phasen Vertrauenssignale erkennen, Krisenentscheidungen treffen, echte Wertekonflikte navigieren und ein Vertrauenssystem bauen. Am Ende erwartet dich eine Überraschung.</div>
-    <div class="lobby-note">⏱ Einplanbare Zeit: 30–45 Minuten · Lies alles sorgfältig</div>
+    <div class="tagline">Edition: Wirtschafts- und digitale Ethik</div>
+    <div class="lobby-desc">Du wirst in vier Phasen Vertrauenssignale erkennen, Krisenentscheidungen treffen, echte Wertekonflikte navigieren und ein Vertrauenssystem bauen. Jede Entscheidung hinterlässt eine Spur. Was am Ende sichtbar wird, erfährst du dann.</div>
+    <div class="lobby-note">⏱ Einplanbare Zeit: 30–45 Minuten · Lies alles sorgfältig — es lohnt sich</div>
     <div class="lobby-box">
       <div class="lb-lbl">Dein Name</div>
       <input class="inp" id="playerName" type="text" placeholder="Name oder Kürzel …" maxlength="28" onkeydown="if(event.key==='Enter')startGame()">
@@ -289,6 +289,33 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
   <div class="res-wrap" id="resWrap"></div>
 </div>
 
+<!-- LITERATURE MODAL -->
+<div id="litModal" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(4,8,15,.96);overflow-y:auto;padding:40px 24px 60px">
+  <div style="max-width:720px;margin:0 auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+      <div>
+        <div style="font-family:var(--fm);font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--blue);margin-bottom:6px">◎ Literatur</div>
+        <div style="font-family:var(--fd);font-size:1.5rem">Quellen &amp; Leseempfehlungen</div>
+      </div>
+      <button onclick="closeLit()" style="background:none;border:1px solid var(--brd2);border-radius:4px;padding:8px 14px;color:var(--mt);font-family:var(--fm);font-size:.6rem;cursor:pointer;letter-spacing:.1em">✕ Schließen</button>
+    </div>
+
+    <div style="font-family:var(--fm);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--brd)">Im Spiel zitierte Quellen (APA 7)</div>
+
+    <div id="litList" style="display:flex;flex-direction:column;gap:14px;margin-bottom:40px"></div>
+
+    <div style="font-family:var(--fm);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--brd)">Ergänzende Literatur</div>
+    <div id="litExtra" style="display:flex;flex-direction:column;gap:14px"></div>
+
+    <div style="text-align:center;margin-top:36px">
+      <button onclick="closeLit()" class="btn bg2">← Zurück zur Auswertung</button>
+    </div>
+  </div>
+</div>
+
+<footer style="background:var(--bg);border-top:1px solid var(--brd);padding:18px 32px;text-align:center;font-family:var(--fm);font-size:.56rem;color:rgba(56,197,255,.18);letter-spacing:.12em">
+  Designed by Prof. Thomas Petzold Ph.D. und Claude · Wirtschafts- und digitale Ethik · 2026
+</footer>
 <script>
 // ═══════════════════════════════════════════════
 // TIMER HELPERS
@@ -555,7 +582,7 @@ const MECHS=[
 const REF_QS=[
   {hd:'Dein Escrow-Szenario',text:'Ein neuer Anbieter auf eurer Plattform mit nur 3 Bewertungen beschwert sich: Das Escrow-System benachteiligte ihn gegenüber einem etablierten Anbieter, der direktes Payment erhält. Er fragt: "Warum gilt das Gleiche nicht für alle?" Was antwortet ihr?',
    opts:['Regeln müssen für alle gleich gelten — auch Escrow. Wir überarbeiten das System.','Das Risiko-Profil neuer Accounts unterscheidet sich. Asymmetrie ist fair, wenn sie transparent ist.','Wir informieren ihn über den Prozess und weisen auf die Möglichkeit zur Reputation-Aufbau hin.','Das ist ein Designfehler. Wir brauchen einen Übergangsmechanismus für schnell wachsende Accounts.'],
-   c:null,fb:'Kein richtige Antwort — aber eine wichtige Erkenntnis: Jedes Vertrauenssystem hat blinde Flecken. Die Frage ist nicht, ob Asymmetrien existieren, sondern ob sie erklärt, begrenzt und überprüfbar sind. (Ostrom, 1990)'},
+   c:null,fb:'Keine richtige Antwort — aber eine wichtige Erkenntnis: Jedes Vertrauenssystem hat blinde Flecken. Die Frage ist nicht, ob Asymmetrien existieren, sondern ob sie erklärt, begrenzt und überprüfbar sind. (Ostrom, 1990)'},
   {hd:'Dein Transparenz-Szenario',text:'Ein Journalist fragt euch: "Auf welcher Grundlage entscheidet euer System, welche Creator als \'vertrauenswürdig\' gelten?" Wie würdet ihr antworten, wenn ihr vollständig ehrlich wärt?',
    opts:['Auf Basis unserer dokumentierten Kriterien — die öffentlich einsehbar sind.','Auf Basis eines Algorithmus, dessen genaue Gewichtung wir nicht vollständig offenlegen.','Auf Basis einer Kombination aus Metriken und Redaktion — mit Ermessensspielraum.','Auf Basis von Kundendaten, die wir nicht im Detail kommunizieren können.'],
    c:null,fb:'Transparenz bedeutet nicht nur Offenlegung — es bedeutet Rechenschaftsfähigkeit. Die unbequeme Frage: Könntet ihr jedem Nutzenden erklären, warum er das sieht, was er sieht? Wenn nicht: Ist das Transparenz oder nur die Idee davon?'},
@@ -958,7 +985,50 @@ function drawRadar(s){
 }
 
 // ═══════════════════════════════════════════════
-// RESULTS — THE TWIST
+// LITERATURE MODAL
+// ═══════════════════════════════════════════════
+const LIT_CITED=[
+  {apa:'Luhmann, N. (1979). <em>Trust and power</em>. Wiley.',doi:'',note:'Grundlagenwerk zur Vertrauenstheorie: Vertrauen als Mechanismus zur Reduktion sozialer Komplexität. Ausgangspunkt für die Frage, warum Vertrauen überhaupt notwendig ist.'},
+  {apa:'Mayer, R. C., Davis, J. H., & Schoorman, F. D. (1995). An integrative model of organizational trust. <em>Academy of Management Review, 20</em>(3), 709–734.',doi:'https://doi.org/10.2307/258792',note:'Das meistzitierte Vertrauensmodell der Organisationsforschung: Vertrauenswürdigkeit entsteht aus Ability, Benevolence und Integrity. Direkt anwendbar auf Plattform- und KI-Vertrauen.'},
+  {apa:'Pavlou, P. A., & Gefen, D. (2004). Building effective online marketplaces with institution-based trust. <em>Information Systems Research, 15</em>(1), 37–59.',doi:'https://doi.org/10.1287/isre.1040.0015',note:'Zeigt, wie institutionelle Mechanismen (Regeln, Garantien, Streitbeilegung) persönliches Vertrauen in digitalen Märkten ersetzen oder ergänzen.'},
+  {apa:'Riegelsberger, J., Sasse, M. A., & McCarthy, J. D. (2005). The mechanics of trust: A framework for research and design. <em>International Journal of Human-Computer Studies, 62</em>(3), 381–422.',doi:'https://doi.org/10.1016/j.ijhcs.2005.01.001',note:'Unterscheidet Systeme, die Vertrauen erzeugen, von solchen, die vertrauenswürdiges Verhalten ermöglichen — eine der wichtigsten Distinktionen für Vertrauensdesign.'},
+  {apa:'Krügel, J.-P., Groh, G., & Böhm, T. (2024). The impact of fraud on reputation systems. <em>Games and Economic Behavior</em>.',doi:'',note:'Empirisch: Betrug in Reputationssystemen reduziert deren Verlässlichkeit und die Markteffizienz — der Schaden trifft alle ehrlichen Teilnehmenden.'},
+  {apa:'Liu, C.-Y., et al. (2024). The impact of platform audits on the manipulation of online reviews. <em>International Journal of Production Economics</em>.',doi:'',note:'Plattform-Audits reduzieren Review-Manipulation messbar — institutionelle Kontrolle als Vertrauensmechanismus.'},
+  {apa:'Stein, J.-P., Breves, P., & Anders, N. (2024). Parasocial interactions with real and virtual influencers. <em>New Media &amp; Society, 26</em>(6), 3433–3453.',doi:'',note:'Parasoziale Bindungen entstehen auch mit virtuellen Avataren — wahrgenommene Ähnlichkeit und Menschlichkeit sind entscheidend.'},
+  {apa:'van der Harst, J. P., & Angelopoulos, S. (2024). Less is more: Engagement with the content of social media influencers. <em>Journal of Business Research, 181</em>, 114746.',doi:'https://doi.org/10.1016/j.jbusres.2024.114746',note:'Content-Merkmale und wahrgenommene Nähe bestimmen Engagement — digitale Märkte monetarisieren nicht nur Aufmerksamkeit, sondern Vertrauenssignale.'},
+  {apa:'Zuboff, S. (2019). <em>The age of surveillance capitalism: The fight for a human future at the new frontier of power</em>. PublicAffairs.',doi:'',note:'Plattformen nutzen Verhaltensdaten als Rohstoff — Vertrauensasymmetrien entstehen strukturell, nicht zufällig.'},
+  {apa:'Ostrom, E. (1990). <em>Governing the commons: The evolution of institutions for collective action</em>. Cambridge University Press.',doi:'',note:'Commons müssen nicht scheitern. Robuste Governance braucht klare Regeln, proportionale Sanktionen und Mitsprache der Betroffenen.'},
+];
+const LIT_EXTRA=[
+  {apa:'Fukuyama, F. (1995). <em>Trust: The social virtues and the creation of prosperity</em>. Free Press.',note:'Vertrauen als gesellschaftliches Kapital: Wie unterschiedliche Vertrauenskulturen wirtschaftlichen Erfolg erklären.'},
+  {apa:'Sztompka, P. (1999). <em>Trust: A sociological theory</em>. Cambridge University Press.',note:'Umfassende soziologische Vertrauenstheorie — vom interpersonalen Vertrauen bis zur Institutionenvertrauensforschung.'},
+  {apa:'Hardin, R. (2002). <em>Trust and trustworthiness</em>. Russell Sage Foundation.',note:'Vertrauen als dreistellige Relation (A vertraut B in Bezug auf X) — präzise konzeptuelle Analyse.'},
+  {apa:'O\'Neill, O. (2002). <em>A question of trust</em>. Cambridge University Press.',note:'Kurz und prägnant: Warum Transparenz allein kein Vertrauen schafft — und was stattdessen zählt.'},
+  {apa:'Shapiro, C., & Varian, H. R. (1999). <em>Information rules: A strategic guide to the network economy</em>. Harvard Business School Press.',note:'Standardwerk zu Lock-in, Switching Costs und Netzwerkeffekten — strategische Basis für Plattformvertrauen.'},
+  {apa:'Rochet, J.-C., & Tirole, J. (2003). Platform competition in two-sided markets. <em>Journal of the European Economic Association, 1</em>(4), 990–1029.',doi:'https://doi.org/10.1162/154247603322493212',note:'Grundlegendes Modell zweiseitiger Märkte — Preisstruktur, Netzwerkeffekte und institutionelle Koordination.'},
+  {apa:'Akerlof, G. A. (1970). The market for "lemons": Quality uncertainty and the market mechanism. <em>Quarterly Journal of Economics, 84</em>(3), 488–500.',doi:'https://doi.org/10.2307/1879431',note:'Nobelpreisarbeit: Informationsasymmetrie zerstört Märkte — Vertrauen und Signaling als Gegenmaßnahmen.'},
+  {apa:'Granovetter, M. (1985). Economic action and social structure: The problem of embeddedness. <em>American Journal of Sociology, 91</em>(3), 481–510.',doi:'https://doi.org/10.1086/228311',note:'Wirtschaftliches Handeln ist in soziale Beziehungen eingebettet — persönliches Vertrauen als Koordinationsmechanismus.'},
+];
+
+function renderLitEntry(e, idx){
+  return `<div style="background:var(--card);border:1px solid var(--brd2);border-radius:6px;padding:16px 20px">
+    <div style="font-family:var(--fm);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mt);margin-bottom:6px">${String(idx+1).padStart(2,'0')}</div>
+    <div style="font-size:.84rem;color:var(--txt);line-height:1.6;margin-bottom:6px">${e.apa}</div>
+    ${e.doi?`<div style="margin-bottom:6px"><a href="${e.doi}" target="_blank" rel="noopener" style="font-family:var(--fm);font-size:.58rem;color:var(--blue);text-decoration:none">→ ${e.doi}</a></div>`:''}
+    <div style="font-size:.76rem;color:var(--mt);line-height:1.6;font-style:italic;border-top:1px solid var(--brd);padding-top:8px;margin-top:4px">${e.note}</div>
+  </div>`;
+}
+
+function openLit(){
+  document.getElementById('litList').innerHTML=LIT_CITED.map((e,i)=>renderLitEntry(e,i)).join('');
+  document.getElementById('litExtra').innerHTML=LIT_EXTRA.map((e,i)=>renderLitEntry(e,i)).join('');
+  document.getElementById('litModal').style.display='block';
+  document.body.style.overflow='hidden';
+}
+function closeLit(){
+  document.getElementById('litModal').style.display='none';
+  document.body.style.overflow='';
+}
 // ═══════════════════════════════════════════════
 function showResults(){
   show('s-results');
@@ -1011,7 +1081,10 @@ function showResults(){
       <div class="prof-line"><strong>Charakteristisches Muster:</strong> ${strongest==='int'?'Du bevorzugst klare Regeln und Konsequenz.':strongest==='fai'?'Du denkst zuerst an die schwächste Partei im System.':strongest==='tra'?'Du glaubst, dass sichtbare Systeme bessere Systeme sind.':'Du baust Systeme, die Fehler überleben.'}</div>
     </div>`],
     [9800, `<div class="quote-box reveal" id="r6">„Die entscheidende Frage digitaler Märkte ist nicht, ob Vertrauen wichtig ist. Die entscheidende Frage ist, ob es hier verdient, erzwungen, simuliert oder abgeschöpft wird."<br><span style="font-family:var(--fm);font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brd2)">Wirtschafts- und digitale Ethik · Prof. Thomas Petzold Ph.D.</span></div>`],
-    [11200,`<div class="reveal" id="r7" style="margin-top:24px"><button class="btn bg2" onclick="location.reload()">↺ Neu starten</button></div>`],
+    [11200,`<div class="reveal" id="r7" style="margin-top:24px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn bg2" onclick="location.reload()">↺ Neu starten</button>
+      <button class="btn bgo" onclick="openLit()">◎ Literatur</button>
+    </div>`],
   ];
 
   document.getElementById('resWrap').innerHTML=items.map(([,h])=>h).join('');
