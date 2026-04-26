@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRUST ARCHITECT — Extended Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Epilogue:ital,wght@0,300;0,400;0,500;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04080f;--surf:#0b1828;--card:#0f1e30;--c2:#0d1b2a;
+  --brd:#1a2f48;--brd2:#243f60;
+  --blue:#38c5ff;--gold:#f5b731;--red:#ff4757;--grn:#2ecc71;--pur:#a29bfe;--tea:#00cec9;
+  --txt:#daeaf8;--mt:#4d7090;--dim:#0e1e30;
+  --fd:'Archivo Black',sans-serif;--fb:'Epilogue',sans-serif;--fm:'Share Tech Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(56,197,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(56,197,255,.018) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+.scr{display:none;min-height:100vh;flex-direction:column}
+.scr.on{display:flex;animation:fi .4s ease}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* TOP BAR */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:900;height:46px;background:rgba(4,8,15,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--brd);display:none;align-items:center;padding:0 22px;gap:16px}
+#topbar.on{display:flex}
+.tb-logo{font-family:var(--fd);font-size:.72rem;color:var(--blue);flex-shrink:0;letter-spacing:.04em}
+.tb-name{font-family:var(--fm);font-size:.6rem;color:var(--gold);letter-spacing:.1em}
+.tb-ph{font-family:var(--fm);font-size:.52rem;color:var(--mt);letter-spacing:.16em;text-transform:uppercase;margin-left:auto;flex-shrink:0}
+.tb-tcs{font-family:var(--fd);font-size:.88rem;color:var(--blue);flex-shrink:0}
+#pbar{position:fixed;top:46px;left:0;right:0;height:3px;background:var(--brd);display:none;z-index:899}
+#pbar.on{display:block}
+#pfill{height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));transition:width .7s ease;width:0%}
+#pdots{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:900;display:none;align-items:center;gap:6px;background:rgba(7,14,28,.9);border:1px solid var(--brd2);border-radius:20px;padding:8px 18px}
+#pdots.on{display:flex}
+.pd{width:7px;height:7px;border-radius:50%;background:var(--brd2);transition:all .35s}
+.pd.cur{background:var(--blue);box-shadow:0 0 8px rgba(56,197,255,.5)}
+.pd.done{background:var(--grn)}
+
+/* BUTTONS */
+.btn{font-family:var(--fm);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:10px 22px;border-radius:4px;cursor:pointer;border:1px solid;transition:all .15s;display:inline-block;background:none}
+.bp{background:var(--blue);color:var(--bg);border-color:var(--blue)}.bp:hover{opacity:.85}
+.bg2{color:var(--blue);border-color:var(--blue)}.bg2:hover{background:rgba(56,197,255,.1)}
+.bgo{color:var(--gold);border-color:var(--gold)}.bgo:hover{background:rgba(245,183,49,.1)}
+.bgrn{background:var(--grn);color:var(--bg);border-color:var(--grn)}.bgrn:hover{opacity:.88}
+.bdim{opacity:.22;cursor:not-allowed;pointer-events:none}
+
+/* INPUTS */
+.inp{background:var(--surf);border:1px solid var(--brd2);border-radius:4px;padding:12px 16px;font-family:var(--fm);font-size:.8rem;color:var(--txt);transition:border-color .2s;width:100%}
+.inp:focus{outline:none;border-color:var(--blue)}
+.inp::placeholder{color:var(--mt)}
+
+/* LOBBY */
+.lobby{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:52px 24px;text-align:center;position:relative;z-index:2}
+.logo-big{font-family:var(--fd);font-size:clamp(2.8rem,11vw,6.5rem);line-height:.88;letter-spacing:-.02em;margin-bottom:6px}
+.logo-big span{color:var(--blue)}
+.tagline{font-family:var(--fm);font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;color:var(--mt);margin-bottom:12px}
+.lobby-desc{font-size:.85rem;color:var(--mt);max-width:440px;line-height:1.72;margin-bottom:12px}
+.lobby-note{font-family:var(--fm);font-size:.57rem;color:rgba(56,197,255,.5);letter-spacing:.1em;margin-bottom:34px;border:1px solid rgba(56,197,255,.15);border-radius:4px;padding:8px 14px;background:rgba(56,197,255,.04)}
+.lobby-box{background:var(--surf);border:1px solid var(--brd2);border-radius:8px;padding:26px;max-width:360px;width:100%;text-align:left;margin-bottom:14px}
+.lb-lbl{font-family:var(--fm);font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mt);margin-bottom:8px}
+
+/* PHASE HEADER */
+.ph-hd{padding:66px 24px 16px;max-width:760px;margin:0 auto;width:100%}
+.ph-tag{font-family:var(--fm);font-size:.52rem;letter-spacing:.24em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.ph-tag::before{content:'';display:block;width:14px;height:1px;background:var(--blue)}
+.ph-title{font-family:var(--fd);font-size:clamp(1.6rem,4.5vw,2.7rem);line-height:1.02;margin-bottom:7px}
+.ph-desc{font-size:.84rem;color:var(--mt);max-width:520px;line-height:1.68;margin-bottom:20px}
+.w{max-width:760px;margin:0 auto;padding:0 24px 70px;width:100%;position:relative;z-index:2}
+
+/* READING LOCK */
+.read-lock{background:var(--card);border:1px solid var(--brd2);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.rl-bar{height:3px;background:var(--brd);position:relative}
+.rl-fill{height:100%;background:var(--blue);width:0%;transition:none}
+.rl-msg{font-family:var(--fm);font-size:.54rem;color:var(--mt);letter-spacing:.1em;text-align:center;padding:5px 0 7px;border-top:1px solid var(--brd)}
+
+/* POST-ANSWER LOCK */
+.post-lock-btn{position:relative;overflow:hidden}
+.post-lock-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0%;background:rgba(255,255,255,.1);transition:none}
+
+/* SCENARIO CONTENT */
+.qdots{display:flex;gap:4px;margin-bottom:14px}
+.qdot{height:3px;flex:1;border-radius:2px;background:var(--brd2);transition:background .3s}
+.qdot.cur{background:var(--blue)}
+.qdot.done{background:var(--grn)}
+.qcard{background:var(--card);border:1px solid var(--brd2);border-radius:8px;margin-bottom:12px;overflow:hidden}
+.qcard-ctx{font-family:var(--fm);font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;padding:10px 20px 9px;background:rgba(56,197,255,.05);border-bottom:1px solid var(--brd);color:var(--gold)}
+.qcard-body{padding:18px 20px}
+.qcard-lede{font-size:.78rem;font-style:italic;color:var(--mt);margin-bottom:10px;line-height:1.55;display:none}
+.qcard-lede.on{display:block}
+.qcard-text{font-size:.93rem;color:var(--txt);line-height:1.7;display:none}
+.qcard-text.on{display:block}
+.qcard-detail{font-size:.77rem;color:var(--mt);line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid var(--brd);display:none}
+.qcard-detail.on{display:block}
+.qcard-q{font-family:var(--fd);font-size:.8rem;color:var(--blue);margin-top:12px;padding:10px 14px;background:rgba(56,197,255,.05);border-radius:4px;display:none}
+.qcard-q.on{display:block}
+
+/* OPTIONS */
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;display:none}
+.qopts.on{display:grid}
+.qo{background:var(--surf);border:1px solid var(--brd);border-radius:4px;padding:12px 14px;cursor:pointer;font-family:var(--fm);font-size:.62rem;color:var(--mt);text-align:center;transition:all .15s;letter-spacing:.05em;line-height:1.4}
+.qo:hover:not(.off){border-color:var(--blue);color:var(--txt);background:rgba(56,197,255,.05)}
+.qo.ok{background:rgba(46,204,113,.1);border-color:var(--grn);color:var(--grn)}
+.qo.no{background:rgba(255,71,87,.07);border-color:rgba(255,71,87,.38);color:rgba(255,71,87,.85)}
+.qo.sel{background:rgba(56,197,255,.1);border-color:var(--blue);color:var(--txt)}
+.qo.off{cursor:default}
+.qo.dim{opacity:.4;cursor:default}
+
+/* FEEDBACK */
+.fb{display:none;margin:10px 0}
+.fb.on{display:block}
+.fb-main{background:rgba(56,197,255,.06);border-left:2px solid var(--blue);padding:13px 18px;font-size:.8rem;color:var(--mt);line-height:1.7;border-radius:0 4px 4px 0;margin-bottom:8px}
+.fb-theory{background:rgba(245,183,49,.06);border-left:2px solid var(--gold);padding:12px 16px;font-size:.76rem;color:var(--mt);line-height:1.65;border-radius:0 4px 4px 0;display:none}
+.fb-theory.on{display:block}
+.fb-pts{font-family:var(--fm);font-size:.56rem;color:var(--grn);background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.25);padding:3px 9px;border-radius:3px;display:inline-block;margin-bottom:7px}
+
+/* CRISIS */
+.cr-header{background:rgba(255,71,87,.06);border:1px solid rgba(255,71,87,.25);border-radius:8px;padding:16px 20px;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start}
+.cr-ico{font-size:1.4rem;flex-shrink:0}
+.cr-tag{font-family:var(--fm);font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+.cr-title{font-family:var(--fd);font-size:.95rem;color:var(--red)}
+.cr-opts{display:flex;flex-direction:column;gap:8px;margin:10px 0;display:none}
+.cr-opts.on{display:flex}
+.cro{background:var(--card);border:1px solid var(--brd);border-radius:4px;padding:12px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;font-size:.8rem;color:var(--mt);transition:all .15s;text-align:left}
+.cro:hover:not(.off){border-color:var(--brd2);color:var(--txt);background:rgba(255,255,255,.02)}
+.cro.sel{background:rgba(56,197,255,.08);border-color:var(--blue);color:var(--txt)}
+.cro.best{background:rgba(46,204,113,.08);border-color:var(--grn);color:var(--grn)}
+.cro.worst{background:rgba(255,71,87,.06);border-color:rgba(255,71,87,.3);color:rgba(255,71,87,.8)}
+.cro.off{cursor:default}
+.ol{font-family:var(--fd);font-size:.85rem;min-width:16px;flex-shrink:0;margin-top:1px}
+.cr-reasoning{background:rgba(56,197,255,.05);border-left:2px solid var(--blue);padding:12px 16px;font-size:.78rem;color:var(--mt);line-height:1.68;border-radius:0 4px 4px 0;display:none;margin:6px 0}
+.cr-reasoning.on{display:block}
+.tcs-pills{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0;display:none}
+.tcs-pills.on{display:flex}
+.tp{font-family:var(--fm);font-size:.52rem;padding:3px 7px;border-radius:3px;background:var(--surf);border:1px solid var(--brd2)}
+
+/* DILEMMA */
+.dil-card{background:var(--card);border:1px solid var(--brd2);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.dil-top{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.dil-side{padding:16px 18px;font-size:.78rem;color:var(--mt);line-height:1.6;border-bottom:1px solid var(--brd)}
+.dil-side:first-child{border-right:1px solid var(--brd)}
+.dil-side-hd{font-family:var(--fd);font-size:.8rem;margin-bottom:6px}
+.dil-vs{padding:12px 18px;font-family:var(--fm);font-size:.6rem;color:var(--mt);text-align:center;letter-spacing:.12em;text-transform:uppercase}
+.dil-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;display:none}
+.dil-opts.on{display:grid}
+.dilo{background:var(--surf);border:1px solid var(--brd);border-radius:4px;padding:12px 14px;cursor:pointer;font-family:var(--fm);font-size:.62rem;text-align:center;transition:all .15s;letter-spacing:.05em;color:var(--mt);line-height:1.45}
+.dilo:hover:not(.off){border-color:var(--blue);color:var(--txt);background:rgba(56,197,255,.05)}
+.dilo.sel{background:rgba(56,197,255,.1);border-color:var(--blue);color:var(--txt)}
+.dilo.off{cursor:default}
+.dil-result{padding:14px 18px;border-top:1px solid var(--brd);display:none}
+.dil-result.on{display:block}
+.dil-neither{background:rgba(245,183,49,.07);border-left:2px solid var(--gold);padding:12px 16px;font-size:.78rem;color:var(--mt);line-height:1.68;border-radius:0 4px 4px 0;margin-bottom:8px}
+.dil-lens{font-size:.75rem;color:rgba(56,197,255,.6);font-style:italic;line-height:1.6;margin-top:8px}
+
+/* ARCHITECTURE */
+.radar-wrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:18px;background:var(--card);border:1px solid var(--brd2);border-radius:8px;padding:16px 20px}
+.rl{display:flex;flex-direction:column;gap:7px;flex:1;min-width:155px}
+.rl-row{display:flex;align-items:center;gap:8px}
+.rl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.rl-n{font-family:var(--fm);font-size:.58rem;color:var(--mt);flex:1}
+.rl-v{font-family:var(--fd);font-size:.95rem}
+.arch-sub{font-family:var(--fm);font-size:.58rem;color:var(--mt);margin-bottom:12px;letter-spacing:.05em}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin-bottom:18px}
+.mcard{background:var(--card);border:1px solid var(--brd);border-radius:6px;padding:15px;cursor:pointer;transition:all .2s;position:relative}
+.mcard:hover:not(.dim){border-color:var(--brd2);background:rgba(255,255,255,.015)}
+.mcard.pick{border-color:var(--gold);background:rgba(245,183,49,.05)}
+.mcard.dim{opacity:.22;cursor:not-allowed}
+.mc-ck{position:absolute;top:7px;right:7px;width:16px;height:16px;border-radius:50%;background:var(--gold);color:var(--bg);font-size:.55rem;display:none;align-items:center;justify-content:center;font-weight:bold}
+.mcard.pick .mc-ck{display:flex}
+.mcard-ico{font-size:1.25rem;margin-bottom:6px}
+.mcard-n{font-family:var(--fd);font-size:.72rem;color:var(--txt);margin-bottom:4px}
+.mcard-d{font-size:.67rem;color:var(--mt);line-height:1.4;margin-bottom:5px}
+.mcard-sw{font-size:.62rem;color:#2a4050;font-style:italic;line-height:1.35;margin-bottom:5px}
+.mbadge{font-family:var(--fm);font-size:.48rem;letter-spacing:.1em;text-transform:uppercase;padding:2px 5px;border-radius:2px}
+
+/* REFLECTION QUESTIONS */
+.ref-q{background:var(--card);border:1px solid var(--brd2);border-radius:6px;padding:16px 20px;margin-bottom:12px}
+.ref-q-hd{font-family:var(--fm);font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:var(--pur);margin-bottom:10px}
+.ref-q-text{font-size:.9rem;color:var(--txt);line-height:1.65;margin-bottom:14px}
+.ref-opts{display:flex;flex-direction:column;gap:7px}
+.refo{background:var(--surf);border:1px solid var(--brd);border-radius:4px;padding:11px 14px;cursor:pointer;font-size:.78rem;color:var(--mt);transition:all .14s;text-align:left}
+.refo:hover:not(.off){border-color:var(--pur);color:var(--txt)}
+.refo.sel{background:rgba(162,155,254,.1);border-color:var(--pur);color:var(--txt)}
+.refo.off{cursor:default}
+
+/* RESULTS */
+.res-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 24px 40px;text-align:center;position:relative;z-index:2}
+.reveal{opacity:0;transform:translateY(11px);transition:opacity .7s ease,transform .7s ease}
+.reveal.on{opacity:1;transform:translateY(0)}
+.res-t1{font-family:var(--fm);font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mt)}
+.res-t2{font-family:var(--fd);font-size:clamp(1.4rem,4vw,2.2rem);margin:12px 0 6px;line-height:1.1}
+.twist-box{background:var(--card);border:1px solid var(--brd2);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:20px 28px;max-width:560px;margin:18px auto;text-align:left;font-size:.87rem;color:var(--txt);line-height:1.82}
+.score-card{background:var(--card);border:1px solid var(--brd2);border-radius:10px;padding:28px 36px;max-width:420px;margin:18px auto}
+.sc-grade{font-family:var(--fd);font-size:clamp(1.7rem,5vw,2.8rem);line-height:1;margin-bottom:5px}
+.sc-label{font-family:var(--fm);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mt);margin-bottom:18px}
+.sc-bars{text-align:left;margin-top:14px}
+.sc-bar-row{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.sc-bar-lbl{font-family:var(--fm);font-size:.56rem;color:var(--mt);width:68px;flex-shrink:0}
+.sc-bar-wrap{flex:1;height:4px;background:var(--brd);border-radius:2px;overflow:hidden}
+.sc-bar-fill{height:100%;border-radius:2px;transition:width 1.3s cubic-bezier(.4,0,.2,1)}
+.sc-bar-val{font-family:var(--fd);font-size:.78rem;width:20px;text-align:right;flex-shrink:0}
+.profile-box{background:rgba(56,197,255,.04);border:1px solid var(--brd2);border-radius:8px;padding:18px 26px;max-width:540px;margin:0 auto;text-align:left}
+.prof-title{font-family:var(--fm);font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);margin-bottom:11px}
+.prof-line{font-size:.82rem;color:var(--mt);line-height:1.7;padding:8px 0;border-bottom:1px solid var(--brd)}
+.prof-line:last-child{border-bottom:none}
+.prof-line strong{color:var(--txt)}
+.quote-box{max-width:500px;margin:20px auto 0;font-style:italic;font-size:.83rem;color:var(--mt);line-height:1.78;padding:16px 22px;border-left:2px solid var(--brd2)}
+
+/* COUNTDOWN BUTTON */
+.cd-btn{position:relative;overflow:hidden}
+.cd-btn .cd-fill{position:absolute;left:0;top:0;bottom:0;background:rgba(56,197,255,.18);width:0%;pointer-events:none}
+.cd-btn .cd-txt{position:relative;z-index:1}
+
+@media(max-width:580px){.qopts,.dil-opts,.dil-top{grid-template-columns:1fr}.ph-hd,.w{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <span class="tb-logo">TRUST ARCHITECT</span>
+  <span class="tb-name" id="tbName"></span>
+  <span class="tb-ph" id="tbPh"></span>
+  <span class="tb-tcs" id="tbTcs">TCS 0</span>
+</div>
+<div id="pbar"><div id="pfill"></div></div>
+<div id="pdots">
+  <div class="pd" id="pd1"></div>
+  <div class="pd" id="pd2"></div>
+  <div class="pd" id="pd3"></div>
+  <div class="pd" id="pd4"></div>
+</div>
+
+<!-- LOBBY -->
+<div class="scr on" id="s-lobby">
+  <div class="lobby">
+    <div class="logo-big">TRUST<br><span>ARCHITECT</span></div>
+    <div class="tagline">Extended Edition · Wirtschafts- und digitale Ethik</div>
+    <div class="lobby-desc">Du wirst in vier Phasen Vertrauenssignale erkennen, Krisenentscheidungen treffen, echte Wertekonflikte navigieren und ein Vertrauenssystem bauen. Am Ende erwartet dich eine Überraschung.</div>
+    <div class="lobby-note">⏱ Einplanbare Zeit: 30–45 Minuten · Lies alles sorgfältig</div>
+    <div class="lobby-box">
+      <div class="lb-lbl">Dein Name</div>
+      <input class="inp" id="playerName" type="text" placeholder="Name oder Kürzel …" maxlength="28" onkeydown="if(event.key==='Enter')startGame()">
+    </div>
+    <button class="btn bp" onclick="startGame()">Spiel starten →</button>
+  </div>
+</div>
+
+<!-- TRUST SCAN -->
+<div class="scr" id="s-scan">
+  <div class="ph-hd">
+    <div class="ph-tag">Phase 01 · Trust Scan</div>
+    <div class="ph-title">Erkenne das Vertrauen</div>
+    <div class="ph-desc">Zehn Szenarien aus digitalen Märkten. Lies jedes sorgfältig — die Antwortmöglichkeiten erscheinen, wenn du den Kontext vollständig aufgenommen hast.</div>
+  </div>
+  <div class="w" id="scanW"></div>
+</div>
+
+<!-- KRISENRAUM -->
+<div class="scr" id="s-crisis">
+  <div class="ph-hd">
+    <div class="ph-tag">Phase 02 · Krisenraum</div>
+    <div class="ph-title">Entscheidung unter Druck</div>
+    <div class="ph-desc">Sechs Krisen ohne mustergültige Antwort. Jede Entscheidung hat Konsequenzen — und formt dein Trust Profile.</div>
+  </div>
+  <div class="w" id="crisisW"></div>
+</div>
+
+<!-- DILEMMATA -->
+<div class="scr" id="s-dilemma">
+  <div class="ph-hd">
+    <div class="ph-tag">Phase 03 · Dilemmata</div>
+    <div class="ph-title">Wenn Werte kollidieren</div>
+    <div class="ph-desc">Fünf echte Spannungsfelder — zwei legitime Werte, die sich gegenseitig begrenzen. Kein Richtig oder Falsch, aber jede Wahl zeigt etwas über dein Verständnis von Vertrauensarchitektur.</div>
+  </div>
+  <div class="w" id="dilemmaW"></div>
+</div>
+
+<!-- ARCHITEKTUR -->
+<div class="scr" id="s-arch">
+  <div class="ph-hd">
+    <div class="ph-tag">Phase 04 · Architektur</div>
+    <div class="ph-title">Baue dein Vertrauenssystem</div>
+    <div class="ph-desc">Wähle drei Mechanismen für deine Plattform. Dann beantwortest du drei Szenariofragen — spezifisch auf deine Architektur zugeschnitten.</div>
+  </div>
+  <div class="w" id="archW"></div>
+</div>
+
+<!-- RESULTS -->
+<div class="scr" id="s-results">
+  <div class="res-wrap" id="resWrap"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// TIMER HELPERS
+// ═══════════════════════════════════════════════
+function lockTimer(el, seconds, label, onDone){
+  // el: element to show progress in
+  // onDone: called when timer completes
+  const bar=document.createElement('div');bar.className='rl-bar';
+  const fill=document.createElement('div');fill.className='rl-fill';bar.appendChild(fill);
+  const msg=document.createElement('div');msg.className='rl-msg';msg.textContent=label+' … noch '+seconds+'s';
+  const wrap=document.createElement('div');wrap.className='read-lock';
+  wrap.appendChild(bar);wrap.appendChild(msg);
+  el.appendChild(wrap);
+
+  let remaining=seconds;
+  fill.style.transition='width '+seconds+'s linear';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width='100%';}));
+
+  const tick=setInterval(()=>{
+    remaining--;
+    msg.textContent=remaining>0?label+' … noch '+remaining+'s':'Optionen verfügbar';
+    if(remaining<=0){clearInterval(tick);wrap.remove();onDone();}
+  },1000);
+}
+
+function countdownBtn(btn, seconds, finalLabel, onDone){
+  const fill=document.createElement('div');fill.className='cd-fill';
+  const lbl=document.createElement('span');lbl.className='cd-txt';
+  btn.innerHTML='';btn.classList.add('cd-btn');
+  btn.appendChild(fill);btn.appendChild(lbl);
+  btn.classList.add('bdim');
+
+  let rem=seconds;
+  lbl.textContent='Weiter in '+rem+'s';
+  fill.style.transition='width '+seconds+'s linear';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width='100%';}));
+
+  const t=setInterval(()=>{
+    rem--;
+    if(rem<=0){
+      clearInterval(t);btn.classList.remove('bdim','cd-btn');
+      btn.innerHTML=finalLabel;if(onDone)btn.onclick=onDone;
+    }else{lbl.textContent='Weiter in '+rem+'s';}
+  },1000);
+}
+
+// progressive text reveal: shows lede after delay1, detail after delay2
+function revealCard(qIdx, lede, text, detail, questionText, delay1, delay2, delay3, onReady){
+  const id='qc'+qIdx;
+  const el=document.getElementById(id);if(!el)return;
+  setTimeout(()=>{const e=el.querySelector('.qcard-lede');if(e)e.classList.add('on');},delay1);
+  setTimeout(()=>{const e=el.querySelector('.qcard-text');if(e)e.classList.add('on');},delay2);
+  setTimeout(()=>{
+    const e=el.querySelector('.qcard-detail');if(e)e.classList.add('on');
+    const q=el.querySelector('.qcard-q');if(q)q.classList.add('on');
+    onReady();
+  },delay3);
+}
+
+// ═══════════════════════════════════════════════
+// GAME DATA
+// ═══════════════════════════════════════════════
+const TCC={int:'#2ecc71',fai:'#a29bfe',tra:'#00cec9',res:'#f5b731'};
+const TCL={int:'Integrität',fai:'Fairness',tra:'Transparenz',res:'Resilienz'};
+const TCLB={int:'INT',fai:'FAI',tra:'TRA',res:'RES'};
+function tot(o){return(o.int||0)+(o.fai||0)+(o.tra||0)+(o.res||0);}
+
+// TRUST SCAN — 10 Fragen
+const STYPES={p:'Persönliches Vertrauen',i:'Institutionelles Vertrauen',t:'Technisches Vertrauen',s:'Simuliertes Vertrauen'};
+const STCS={p:{int:1,fai:0,tra:0,res:1},i:{int:1,fai:1,tra:0,res:0},t:{int:0,fai:0,tra:2,res:1},s:{int:0,fai:0,tra:0,res:0}};
+
+const SCAN_Q=[
+  {ctx:'E-Commerce · Social Shopping',
+   lede:'Du scrollst durch deinen Instagram-Feed und siehst ein Produkt, das ein Creator empfiehlt.',
+   text:'"Nur noch 3 Stück auf Lager." "1.284 Personen sehen sich das gerade an." Ein Countdown läuft rückwärts. Der Preis wirkt fair. Der Creator strahlt echte Begeisterung aus.',
+   detail:'Was du nicht weißt: Der Lagerbestand-Counter setzt sich täglich automatisch zurück. Der "Personen"-Zähler zählt Browser-Aufrufe, nicht Käufer:innen. Der Countdown startet immer neu.',
+   q:'Welches Vertrauensmuster dominiert hier?',
+   c:'s',fb:'Simuliertes Vertrauen: Dringlichkeitssignale imitieren reale Knappheit — ohne sie zu belegen. Das Design nutzt soziale Beweisnot als Hebel. Die Gefahr: Nutzer:innen vertrauen einem choreographierten Eindruck, nicht einem Sachverhalt. (Mayer et al., 1995: Ability muss belegt sein.)',
+   theory:'Riegelsberger et al. (2005) unterscheiden Systeme, die Vertrauen erzeugen, von solchen, die vertrauenswürdiges Verhalten ermöglichen. Hier geschieht Ersteres ohne Letzteres.'},
+  {ctx:'Festival-Booking · Ticketing',
+   lede:'Du möchtest auf ein ausverkauftes Festival. Auf einem Resale-Portal findest du noch Tickets.',
+   text:'Das Portal hat ein "Käuferschutz"-Badge. Die AGB erklären: Bei nachgewiesenem Betrug wird der Kaufpreis erstattet — nach Einreichung eines ausgefüllten Formulars, Prüfung durch das Support-Team (5–10 Werktage) und Bestätigung durch den Veranstalter.',
+   detail:'Das Badge suggeriert sofortigen Schutz. Die tatsächliche Garantie ist konditioniert, zeitlich verzögert und von einer dritten Partei abhängig, die ggf. nicht kooperiert.',
+   q:'Welches Vertrauensmuster liegt vor — und welches wird impliziert?',
+   c:'s',fb:'Simuliertes Vertrauen: Das Badge kommuniziert institutionelles Vertrauen — die tatsächliche Struktur ist aber ein schwaches konditioniertes Versprechen. Das ist Vertrauen durch Design-Suggestion, nicht durch belastbare Regel.',
+   theory:'Pavlou & Gefen (2004): Institutionenbasiertes Vertrauen funktioniert nur, wenn die Regeln klar, durchsetzbar und für Nutzer:innen zugänglich sind. Hier sind alle drei Bedingungen verletzt.'},
+  {ctx:'Creator Economy · Influencer-Buchung',
+   lede:'Deine Agentur bucht Influencer:innen für Brand-Kampagnen. Du prüfst ein Profil.',
+   text:'"Verified Creator ✓ — Engagement-Rate: 4,8% — Top-Anbieter seit 3 Jahren." Die Plattform zeigt außerdem: 180.000 Follower, Nische: Lifestyle & Sustainability.',
+   detail:'Was "Verified" bedeutet, steht nirgendwo. Der Engagement-Algorithmus ist nicht dokumentiert. "Top-Anbieter" basiert auf einer plattforminternen Metrik, die Volumina bevorzugt. Der Creator hat in den letzten 6 Monaten 3 Brand-Deals pro Woche gemacht — Authentizität ist ein Geschäftsmodell.',
+   q:'Auf welcher Vertrauensgrundlage buchst du hier?',
+   c:'i',fb:'Institutionelles Vertrauen — aber mit kritischer Einschränkung: Die Plattform organisiert Vertrauen durch Signale (Badges, Metriken), ohne deren Logik offenzulegen. Das ist institutionelles Vertrauen mit systemischen Intransparenz-Problemen. Die Gefahr: du vertraust einem Score, nicht einem Verhalten.',
+   theory:'Riegelsberger et al. (2005): Institutionelles Vertrauen funktioniert nur, wenn die Institution selbst vertrauenswürdig ist. Undokumentierte Algorithmen unterhöhlen die Vertrauensgrundlage, die sie schaffen sollen.'},
+  {ctx:'Blockchain · Event-Ticketing',
+   lede:'Ein neues Ticketing-System für Konzerte arbeitet mit NFT-Tickets auf einer öffentlichen Blockchain.',
+   text:'Jedes Ticket ist als Token registriert. Duplikate sind mathematisch ausgeschlossen — das Protokoll macht es unmöglich, dasselbe Ticket zweimal zu verkaufen. Kein Veranstalter, kein Portal kann das nachträglich ändern.',
+   detail:'Was das System nicht löst: Wer das Protokoll implementiert hat, welche Wallet-Software sicher ist, ob der Veranstalter wirklich derjenige ist, der er behauptet zu sein — und was passiert, wenn jemand seinen Private Key verliert.',
+   q:'Was ist der Vertrauenstyp — und wo liegt seine Grenze?',
+   c:'t',fb:'Technisches Vertrauen: Das Protokoll garantiert Unveränderlichkeit der Eigentumsstruktur. Aber Vertrauen in den Veranstalter, die App, den Schlüsselverwaltungsprozess — das ist nicht durch Code lösbar. Technisches Vertrauen löst eine klar umgrenzte Teilmenge des Problems.',
+   theory:'Luhmann (1979): Vertrauen ist kein absolutes Gut — es verlagert Unsicherheit, beseitigt sie nicht. Technische Systeme verschieben Vertrauensfragen, anstatt sie zu eliminieren.'},
+  {ctx:'KI · Marketing & Research',
+   lede:'Euer KI-Tool liefert Marktanalysen für Kundenpräsentationen.',
+   text:'Am Ende jeder Ausgabe steht: "Konfidenz: 87%." Die Zahl wirkt präzise. Kunden fragen selten nach. Das Tool generiert diese Zahl, indem es intern berechnet, wie ähnlich die aktuelle Anfrage vergangenen Anfragen ist — nicht wie korrekt die Antwort ist.',
+   detail:'Die Konfidenz ist ein Distanz-Maß im Embedding-Raum, kein Qualitätsurteil. Das Wort "Konfidenz" wird von Nutzer:innen als Zuverlässigkeitsaussage interpretiert. Die Zahl ist real — ihre kommunizierte Bedeutung nicht.',
+   q:'Welches Vertrauensmuster liegt vor?',
+   c:'s',fb:'Simuliertes Vertrauen: Eine echte Kennzahl wird als etwas anderes kommuniziert, als sie ist. Das ist keine bewusste Täuschung — aber ein systemisches Vertrauensproblem. Die Metrik performt Genauigkeit, ohne sie zu belegen.',
+   theory:'Mayer et al. (1995): Ability als Vertrauensdimension muss substanziell sein — nicht nur wahrgenommen. Wenn Konfidenzwerte Vertrauen erzeugen, ohne Kompetenz zu belegen, ist das strukturelles Greenwashing.'},
+  {ctx:'Event-Management · Community',
+   lede:'Du kennst den Promoter eines neuen Club-Events über drei gemeinsame Freunde.',
+   text:'Alle drei beschreiben ihn als zuverlässig, kreativ und fair im Umgang mit Künstler:innen. Du hast ihn noch nie persönlich erlebt — aber die Empfehlung ist konsistent und kommt aus vertrauenswürdigen Ecken deines Netzwerks.',
+   detail:'Es gibt keine Plattform-Verifikation, kein Reputationssystem, keinen Vertrag. Die Grundlage ist ausschließlich das, was andere dir über ihre eigene Erfahrung berichten.',
+   q:'Wie ist dieser Vertrauensmechanismus zu klassifizieren?',
+   c:'p',fb:'Persönliches Vertrauen — übertragen durch Netzwerk: Du vertraust nicht direkt dem Promoter, sondern den Personen, die du kennst, und ihrer Einschätzung. Das ist eine Vertrauenskette — jeder Link vergrößert die potenzielle Fehlerquelle.',
+   theory:'Granovetter (1985): Soziales Kapital und eingebettete Beziehungen sind zentrale Koordinationsmechanismen — aber sie skalieren schlecht und sind für Dritte nicht überprüfbar.'},
+  {ctx:'Plattformökonomie · Freelancer',
+   lede:'Du suchst auf einer Freelancer-Plattform nach einem Content-Strategen für eine 3-Monats-Kampagne.',
+   text:'Ein Profil zeigt: 4,9 Sterne aus 210 Bewertungen · "Top-Rated Plus" Badge · Mitglied seit 6 Jahren · Reaktionszeit: unter 1 Stunde · Portfolio: 12 verlinkte Projekte.',
+   detail:'Was du nicht prüfen kannst: ob alle Bewertungen organisch entstanden sind, ob das Portfolio tatsächlich Eigenarbeit zeigt, ob die Verfügbarkeit mit deinem Zeitplan kompatibel ist — und ob die Person, die du briefst, dieselbe ist, die liefert.',
+   q:'Was ist der primäre Vertrauensmechanismus auf dieser Plattform?',
+   c:'i',fb:'Institutionelles Vertrauen: Die Plattform organisiert Vertrauen durch ein Reputationssystem, Verifikation und Badges. Aber das System kann manipuliert werden — Review-Inflation, Profil-Sharing, gekaufte Bewertungen. Institutionelles Vertrauen ist nur so stark wie die Integrität des Mechanismus selbst.',
+   theory:'Krügel et al. (2024): Betrug in Reputationssystemen reduziert deren Verlässlichkeit und damit die Markteffizienz des gesamten Systems. Der Schaden trifft alle ehrlichen Teilnehmer:innen.'},
+  {ctx:'Digital Media · Content Distribution',
+   lede:'Eine Medienplattform bewirbt sich mit dem Claim: "Verifiziert nach ISO 27001 — deine Daten in sicheren Händen."',
+   text:'Das Zertifikat wurde vor vier Jahren erteilt. Die nächste Rezertifizierung war für letztes Jahr geplant und wurde verschoben. Das Sicherheits-Team wurde seitdem halbiert. Der Claim steht weiterhin auf der Website.',
+   detail:'ISO 27001 ist ein Prozess-Standard, kein Qualitäts-Garant. Die Zertifizierung belegt, dass zum Zeitpunkt der Prüfung bestimmte Verfahren dokumentiert waren — nicht, dass aktuelle Sicherheit besteht.',
+   q:'Welches Vertrauensmuster liegt vor?',
+   c:'s',fb:'Simuliertes Vertrauen: Ein einst legitimes institutionelles Signal wird weiterhin kommuniziert, obwohl die Grundlage entfallen ist. Das ist Reputations-Coasting — Vertrauen, das von vergangener Glaubwürdigkeit lebt.',
+   theory:'Luhmann (1979): Vertrauen ist eine Erwartung an die Zukunft — kein Bestand aus der Vergangenheit. Wer vergangene Signale für aktuelle Vertrauensarbeit nutzt, lebt von geborgtem Vertrauen.'},
+  {ctx:'Virtual Influencer · Parasoziale Bindung',
+   lede:'Eine Marke arbeitet mit einem vollständig KI-generierten virtuellen Influencer zusammen.',
+   text:'Der Avatar hat 2,3 Millionen Follower. Kommentare zeigen echte emotionale Bindung: "Du gibst mir Kraft", "Danke für deine Ehrlichkeit", "Du verstehst mich wie kein Mensch." Die Marke zahlt Provisionen für Kaufempfehlungen.',
+   detail:'Der Avatar hat keine Erlebnisse, keine Überzeugungen, keine Authentizität im Sinn von Erfahrung. Alle Aussagen sind generiert. Die emotionale Resonanz ist echt — das Gegenüber ist es nicht.',
+   q:'Welche Art von Vertrauen entsteht hier — und was macht das problematisch?',
+   c:'s',fb:'Simuliertes Vertrauen auf tiefer emotionaler Ebene: Die parasoziale Bindung ist psychologisch real (Stein et al., 2024), aber das Gegenüber ist konstruiert. Kaufempfehlungen profitieren von emotionalem Vertrauen, das auf einer Fiktion basiert — ohne Disclosure. Das ist ein systemisches Integrity-Problem.',
+   theory:'van der Harst & Angelopoulos (2024): Engagement bei Influencern hängt von Content-Merkmalen und wahrgenommener Nähe ab — nicht von der Frage, ob das Gegenüber real existiert.'},
+  {ctx:'Plattformdesign · Checkout',
+   lede:'Du checkst auf einer neuen E-Commerce-Plattform aus. Alles wirkt vertraut.',
+   text:'Das Interface sieht aus wie Amazon. Gleiche Schriftart, ähnliches Button-Design, vertrauter Checkout-Flow. Die Marke dahinter ist dir unbekannt. Du hast noch nie dort gekauft. Dein Finger bewegt sich zum "Jetzt kaufen"-Button.',
+   detail:'Du vertraust nicht dieser Plattform — du vertraust dem Interface-Pattern, das du von anderen Plattformen kennst. Das Design transferiert Vertrauen, das bei Amazon oder Zalando entstanden ist, auf ein fremdes System.',
+   q:'Welcher Vertrauensmechanismus wirkt hier — und ist er legitim?',
+   c:'s',fb:'Simuliertes Vertrauen durch Interface-Transfer: Das Design kopiert Vertrauenssignale, ohne die darunter liegende Infrastruktur zu kopieren. Nutzer:innen vertrauen einem Pattern — nicht einem System, das dieses Pattern verdient hat. Das ist einer der folgenreichsten Mechanismen in digitalem Betrug.',
+   theory:'Riegelsberger et al. (2005): Vertrauenssignale müssen die tatsächliche Vertrauenswürdigkeit widerspiegeln. Interface-Design, das Vertrauen suggeriert ohne Belastbarkeit zu schaffen, ist eine Form von Vertrauensausbeutung.'},
+];
+
+// KRISEN — 6
+const CRISES=[
+  {title:'REVIEW-MANIPULATION AUFGEDECKT',ctx:'Eventbranche · Buchungsplattform',
+   lede:'Euer Monitoring-System schlägt Alarm: Ein systematisches Muster künstlicher Bewertungen.',
+   text:'Auf eurer Buchungsplattform wurden durch forensische Analyse 2.400 gefälschte 5-Sterne-Bewertungen identifiziert — hauptsächlich bei den Top-20-Anbietern. Schätzung: 28–35% aller Premiumratings sind betroffen. Das Muster deutet auf koordinierte Kampagnen hin, möglicherweise von Agenturen organisiert. Ihr habt 48 Stunden, bevor ein investigativer Journalist den Fall veröffentlicht.',
+   opts:[
+     {l:'A',t:'Sofort bereinigen, ohne öffentliche Kommunikation. Interne Lösung, keine Nutzer:innen informieren.',sc:{int:0,fai:0,tra:0,res:1},r:'Intransparenz bei bekanntem systemischen Fehler ist keine Strategie — sie ist eine Wette auf Nicht-Entdeckung. Der Journalist publiziert in 48h ohnehin. Dann kommuniziert ihr nicht als Aufklärer, sondern als Vertuschende.'},
+     {l:'B',t:'Proaktive Veröffentlichung + Maßnahmenplan + direkte Kommunikation an alle betroffenen Nutzer:innen.',sc:{int:3,fai:2,tra:3,res:2},r:'Wer einen eigenen Fehler transparent kommuniziert, bevor er aufgedeckt wird, zeigt strukturelle Integrität. (Mayer et al., 1995) Kurzfristiger Reputationsschaden — langfristige Vertrauenskapital-Akkumulation.'},
+     {l:'C',t:'Plattform sperren, externe Forensik-Firma beauftragen, Ergebnis abwarten — dann kommunizieren.',sc:{int:2,fai:3,tra:2,res:3},r:'Drittprüfung signalisiert: Die Plattform reguliert sich selbst und zieht externe Expertise zurate. Höchste Resilienz-Score — aber Kommunikation verzögert sich, was das Vertrauen im Zeitfenster kosten kann.'},
+     {l:'D',t:'Nur betroffene Anbieter kontaktieren, um Zusammenarbeit bitten. Nutzer:innen nicht informieren.',sc:{int:0,fai:0,tra:1,res:0},r:'Nutzer:innen, die auf Basis gefälschter Reviews gebucht haben, werden nicht informiert. Das ist eine bewusste Informationsasymmetrie zu Lasten der schwächeren Partei. Gravierendes Fairness-Versagen.'},
+   ]},
+  {title:'KI-HALLUZINATION IN KUNDENPRÄSENTATION',ctx:'Digital Marketing · Agentur',
+   lede:'Euer KI-Tool hat in einem Marktreport fehlerhafte Zahlen produziert — und Clients haben bereits auf dieser Basis entschieden.',
+   text:'Drei Clients haben basierend auf eurer KI-gestützten Marktanalyse Budgetentscheidungen getroffen — insgesamt etwa 480.000 Euro Werbeinvestment. Die KI hat Marktanteilsdaten einer Branche mit einer anderen verwechselt und dabei Zahlen um den Faktor 2,4 überschätzt. Das Modell hat die Zahlen mit hohem Konfidenz-Score ausgespielt. Ihr entdeckt das heute.',
+   opts:[
+     {l:'A',t:'Intern korrigieren. Abwarten, ob Clients selbst etwas bemerken. Die Entscheidungen sind schon getroffen.',sc:{int:0,fai:0,tra:0,res:0},r:'Informationsasymmetrie auf Kosten von Clients, die euch bezahlt haben, um Risiken zu reduzieren. Wenn es rauskommt — und das wird es — endet das nicht nur die Kundenbeziehung, sondern eure Reputation in der Branche. Alle vier TCS-Dimensionen auf null.'},
+     {l:'B',t:'Alle betroffenen Clients sofort informieren. Fehleranalyse transparent machen. Korrekte Analyse nachliefern — kostenfrei.',sc:{int:3,fai:3,tra:3,res:2},r:'Volle Verantwortungsübernahme. Schmerzlich — aber das Gegenteil von Vertrauensausbeutung. Clients können jetzt informiert neu entscheiden. Das entspricht der Wohlwollen-Dimension bei Mayer et al. (1995).'},
+     {l:'C',t:'Clients informieren und Human-in-the-Loop für alle KI-Outputs einführen: kein Output geht ohne menschliche Prüfung raus.',sc:{int:2,fai:2,tra:2,res:3},r:'Systemische Antwort auf ein systemisches Problem. Die Kombination aus Kommunikation und Prozessänderung zeigt: ihr habt nicht nur reagiert, sondern gelernt. Maximale Resilienz durch institutionelle Redesign.'},
+     {l:'D',t:'Clients informieren, Fehler auf das KI-Tool (externe Software) abwälzen. Haftung auf Anbieter verschieben.',sc:{int:0,fai:1,tra:1,res:1},r:'Ihr habt das Tool eingesetzt, ihr tragt die Verantwortung. Verantwortungsdiffusion durch Externalisierung ist eine klassische Vertrauens-Erosionsstrategie — Clients zahlen euch für eure Urteilskraft, nicht für die Weiterleitung von Haftung.'},
+   ]},
+  {title:'TICKET-DUPLIKAT-DESASTER',ctx:'Eventbranche · Portal',
+   lede:'Systemfehler. 200 Tickets wurden doppelt verkauft. Das Konzert ist in 36 Stunden.',
+   text:'Durch einen Datenbankfehler beim Migration-Update wurden 200 Tickets für ein ausverkauftes Konzert (9.000 Besucher:innen) doppelt verkauft. Je zwei Käufer:innen haben gültige Buchungsbestätigungen und QR-Codes — aber physisch gibt es nur einen Platz pro Ticket. Ihr habt 36 Stunden. Beide Käufer:innen haben Reisepläne, Hotels gebucht, Urlaub genommen.',
+   opts:[
+     {l:'A',t:'"First come, first served" am Einlass. Wer zuerst scannt, bekommt den Platz.',sc:{int:0,fai:0,tra:1,res:0},r:'Euer technischer Fehler wird auf ein Zufallsprinzip abgewälzt. Menschen mit gleichen Ansprüchen werden willkürlich unterschiedlich behandelt. Das ist das Gegenteil von Fairness — und ihr habt es verschuldet.'},
+     {l:'B',t:'Alle 400 Betroffenen vollständig kompensieren: Ticketpreis + Reisekosten + Alternative für nicht Eingelassene.',sc:{int:3,fai:3,tra:3,res:2},r:'Vollständige Verantwortungsübernahme für einen eigenen Fehler. Teuer — aber das einzige Modell, das keine der betroffenen Parteien für euren Irrtum zahlen lässt. Integrität und Wohlwollen kombiniert. (Mayer et al., 1995)'},
+     {l:'C',t:'Erste:r Käufer:in pro Ticket hat Vorrang (Kaufzeitpunkt entscheidet). Zweite:r bekommt Erstattung + 20% Gutschein.',sc:{int:1,fai:1,tra:2,res:1},r:'Zeitlich logisch, aber nicht fair: Wer später kaufte, hat denselben legitimen Anspruch. 20% Gutschein kompensiert nicht Reisekosten, Urlaub, emotionale Erwartung. Ihr mindern euren Schaden auf Kosten einer Hälfte der Betroffenen.'},
+     {l:'D',t:'Veranstalter um zusätzliche Kapazität bitten (Stehplätze, Livestream-Raum). Problem technisch lösen.',sc:{int:2,fai:2,tra:1,res:3},r:'Kreative Systemlösung — aber sie hängt von der Kooperation eines Dritten ab und löst das Grundproblem nicht: Ihr habt Verträge verletzt. Eine technische Lösung ersetzt keine Verantwortungsübernahme.'},
+   ]},
+  {title:'CREATOR OHNE DISCLOSURE',ctx:'Creator Economy · Matchmaking-Plattform',
+   lede:'Eurer Top-Creator auf der Plattform hat jahrelang Produkte empfohlen, ohne Kooperationen zu kennzeichnen.',
+   text:'Ein investigativer Bericht enthüllt: Ein Creator mit 1,4M Followern hat seit 30 Monaten Produkte als "persönliche Empfehlungen" kommuniziert, die ausnahmslos Paid-Partnerships waren. Die Agentur hat die Skripte geliefert, der Creator sie als eigene Stimme kommuniziert. Eure Plattform hat keine Disclosure-Regeln durchgesetzt. Das Engagement war exzellent. Der Creator ist euer umsatzstärkster Anbieter.',
+   opts:[
+     {l:'A',t:'Creator verwarnen, aber nicht sperren. Zu viel Umsatz, zu viel Reichweite. Disclose-Pflicht ab jetzt.',sc:{int:0,fai:0,tra:1,res:1},r:'Eine Regel gilt nur, wenn sie durchgesetzt wird — auch wenn es teuer ist. Zwei-Klassen-System: wer groß genug ist, bleibt, wer klein ist, fliegt. Das zerstört die Integrität eures gesamten Regelwerks.'},
+     {l:'B',t:'Creator-Profil sperren + öffentliche Stellungnahme + Nachkennzeichnungspflicht für alle zurückliegenden Kooperationen.',sc:{int:3,fai:2,tra:3,res:2},r:'Klare Konsequenz, klar kommuniziert. Zeigt: Regeln gelten für alle. Verlustschmerz ist real — aber Integrität ist unteilbar. (Riegelsberger et al., 2005)'},
+     {l:'C',t:'Algorithmisches Disclosure-Monitoring einführen: alle zukünftigen Sponsored Posts werden automatisch erkannt und gekennzeichnet.',sc:{int:2,fai:3,tra:3,res:3},r:'Systemlösung für ein systemisches Problem. Alle Creators werden gleich behandelt — keine Ermessensentscheidungen, keine Willkür. Höchste Resilienz und Fairness. Aber: Was ist mit den Geschädigten der vergangenen 30 Monate?'},
+     {l:'D',t:'Follower:innen informieren via Plattform-Announcement. Creator darf bleiben, muss aber alle vergangenen Posts nachkennzeichnen.',sc:{int:1,fai:1,tra:2,res:1},r:'Transparenz-Versuch ohne Konsequenz. Nachkennzeichnung ist technisch möglich, hebt den Vertrauensbruch aber nicht auf. Ohne Sanktion bleibt unklar, ob die Plattform ihre eigenen Regeln ernst nimmt.'},
+   ]},
+  {title:'KI-CHATBOT HALLUZINIERT IN SUPPORT',ctx:'Digital Services · Kundenservice',
+   lede:'Euer KI-gestützter Kundenservice-Bot hat in mehreren Fällen falsche Vertragskonditionen kommuniziert — und Kunden haben darauf vertraut.',
+   text:'Euer KI-Chatbot hat 47 Kund:innen falsche Vertragslaufzeiten mitgeteilt (Bot: 12 Monate, tatsächlich: 24 Monate). Vier Kund:innen haben bereits alternative Verträge abgeschlossen, basierend auf der falschen Angabe. Euer Bot schreibt am Ende jeder Antwort: "Ich bin ein KI-Assistent. Alle Angaben ohne Gewähr." Das steht im Kleingedruckten.',
+   opts:[
+     {l:'A',t:'Disclaimer reicht aus. Kund:innen wurden gewarnt. Die falschen Verträge werden normal vollzogen.',sc:{int:0,fai:0,tra:1,res:0},r:'Ein Disclaimer im Kleingedruckten hebt ein strukturelles Vertrauensproblem nicht auf. Kund:innen interagieren mit einem System, das als Servicestelle positioniert ist — nicht als Roulette. Das ist Verantwortungsvermeidung durch Textbaustein.'},
+     {l:'B',t:'Alle 47 Kund:innen direkt kontaktieren, Sachverhalt erklären, individuelle Lösung anbieten.',sc:{int:3,fai:3,tra:3,res:2},r:'Volle Fürsorge für Betroffene: Kund:innen werden proaktiv informiert, statt auf die nächste Rechnung zu warten. Das ist das Mindeste, wenn man ein fehlerhaftes System zur Servicestelle macht.'},
+     {l:'C',t:'Bot für sensible Vertragsfragen deaktivieren. Human-in-the-Loop einführen: alle Vertragsanfragen gehen zu echten Mitarbeitenden.',sc:{int:2,fai:2,tra:2,res:3},r:'Systemische Konsequenz: Das Tool wird dort eingeschränkt, wo es überfordert ist. Verantwortung wird klar zugewiesen — an Menschen, die rechenschaftspflichtig sind.'},
+     {l:'D',t:'Konfidenz-Scoring einführen: Bot zeigt Unsicherheitslevel an. Bei "niedrig" wird automatisch an Mitarbeitende weitergeleitet.',sc:{int:2,fai:2,tra:3,res:2},r:'Intelligente Systemlösung: Das Tool bleibt für einfache Fragen, erkennt aber seine eigenen Grenzen. (Luhmann: Vertrauen ≠ Gewissheit — der Umgang mit Ungewissheit ist entscheidend.) Kombiniert mit Kommunikation an Betroffene ist das eine starke Antwort.'},
+   ]},
+  {title:'ALGORITHMUS-BIAS IM EVENTRANKING',ctx:'Plattformökonomie · Ticket-Marketplace',
+   lede:'Euer Ranking-Algorithmus bevorzugt systematisch Events mit hohem Umsatzvolumen — zu Lasten kleiner Kulturveranstaltungen.',
+   text:'Euer Plattform-Ranking zeigt Nutzenden die "besten" Events zuerst. Die Analyse zeigt: "Beste" ist definiert über erwarteten Umsatz pro User. Ergebnis: kleine Kulturveranstaltungen, Subkultur-Events und gemeinnützige Konzerte erscheinen systematisch auf Seite 3 oder schlechter — obwohl Nutzendenpräferenzen in Befragungen anders aussehen. 60% der Nutzenden glauben, das Ranking sei editorial kuratiert.',
+   opts:[
+     {l:'A',t:'Algorithmus bleibt wie er ist. Umsatz ist die relevanteste Metrik — die Plattform ist ein Geschäft.',sc:{int:0,fai:0,tra:0,res:1},r:'Legitime ökonomische Logik — aber: 60% der Nutzenden glauben, sie sehen editorielle Empfehlungen. Das ist eine Informationsasymmetrie, die euch nützt und Nutzende täuscht. Das ist kein Geschäftsmodell, das ist Vertrauensextraktion.'},
+     {l:'B',t:'Vollständige Transparenz: Ranking-Logik offenlegen, erklären dass Umsatz ein Faktor ist.',sc:{int:2,fai:2,tra:3,res:2},r:'Transparenz als Minimalforderung: Nutzende können informiert entscheiden, wie viel Gewicht sie dem Ranking geben. Schafft keine Fairness — aber beseitigt die Täuschung.'},
+     {l:'C',t:'Algorithmus überarbeiten: Nutzendenpräferenzen, kulturelle Diversität und Umsatz als gleichwertige Faktoren.',sc:{int:3,fai:3,tra:2,res:2},r:'Fairness by Design: Das Ranking reflektiert echte Werte, nicht nur Plattforminteressen. Das kostet Umsatz — aber schafft Vertrauen, das langfristig mehr wert ist als kurzfristige Conversion-Optimierung.'},
+     {l:'D',t:'Separate "Entdecken"-Sektion für kleine Events einführen, Hauptranking bleibt.',sc:{int:1,fai:1,tra:1,res:2},r:'Kompromiss, der das Grundproblem nicht löst: Die "Entdecken"-Sektion wird von den meisten Nutzenden nie gesehen. Das ist Fairness-Theater — sichtbar genug um zu beruhigen, wirksam genug um nichts zu ändern.'},
+   ]},
+];
+
+// DILEMMATA — 5
+const DILEMMATA=[
+  {
+   title:'Transparenz vs. Schutz',
+   left:{hd:'Transparenz',txt:'Euer Plattform-Audit hat ergeben: 18 der 50 meistgenutzten Creator haben in den vergangenen 12 Monaten gegen Disclosure-Regeln verstoßen. Vollständige Transparenz würde bedeuten: Namen veröffentlichen, Sachverhalt erklären, Nutzer:innen informieren.'},
+   right:{hd:'Schutz',txt:'Einige der betroffenen Creator haben die Regeln aus Unwissenheit verletzt, nicht aus böser Absicht. Eine Namensnennung könnte Karrieren beenden, Online-Shitstorms auslösen und die Betroffenen unverhältnismäßig treffen.'},
+   vs:'Welchem Wert gebt ihr Vorrang?',
+   opts:['Transparenz: Vollständige Veröffentlichung, auch wenn einzelne Careers leiden.','Schutz: Betroffene intern sanktionieren, ohne öffentliche Namensnennung.'],
+   result:'Es gibt keine richtige Antwort — aber eine wichtige Folgefrage: Wessen Schutz priorisiert ihr? Den der Creator oder den der Nutzer:innen, die falsch informiert wurden? Ostrom (1990): Gute Governance braucht klare, gerechte Sanktionen — die zugleich verhältnismäßig sind.',
+   lens:'Vertrauen in Systeme entsteht, wenn Regeln konsistent gelten — und wenn klar ist, wie mit Verstößen umgegangen wird. Die Frage ist nicht Transparenz oder Schutz. Die Frage ist: wessen Interessen seid ihr bereit zu schützen — und mit welcher Begründung?'},
+  {
+   title:'Fairness vs. Effizienz',
+   left:{hd:'Fairness durch Escrow',txt:'Euer Escrow-System hält alle Zahlungen zurück, bis beide Parteien das Deliverable bestätigen. Kein Creator erhält Geld, bevor die Brand abgenickt hat. Kein Betrug möglich — aber auch keine Ausnahmen.'},
+   right:{hd:'Effizienz durch Vertrauen',txt:'95% eurer Creator sind nachweislich zuverlässig. Das Escrow-Verfahren kostet 3–5 Tage und verärgert loyale Partner:innen. Für erfahrene Creators mit Track Record wäre direktes Payment sinnvoller.'},
+   vs:'Wie designt ihr das System?',
+   opts:['Escrow für alle, immer: Fairness und Sicherheit über Effizienz.','Escrow nur für neue Accounts: Erfahrene Creator bekommen Direktzahlung.'],
+   result:'Beide Positionen haben Stärken — und beide haben blinde Flecken. Universelles Escrow behandelt alle gleich, bestraft aber nachweislich zuverlässige Partner:innen. Differenziertes Escrow ist effizienter, schafft aber ein Zweiklassensystem.',
+   lens:'Riegelsberger et al. (2005): Trust mechanisms haben immer Kosten. Die Frage ist nicht ob, sondern wer zahlt. In diesem Fall zahlen bei Universalescrow alle — auch diejenigen, die kein Risiko darstellen.'},
+  {
+   title:'Integrität vs. Resilienz',
+   left:{hd:'Zero Tolerance',txt:'Eure Plattform hat eine klare Regel: Fake Reviews führen zur sofortigen und dauerhaften Sperrung — ohne Ausnahmen. Die Regel ist bekannt, kommuniziert und konsequent angewendet worden.'},
+   right:{hd:'Adaptive Response',txt:'Ein Anbieter mit 7 Jahren Plattformgeschichte, 4.200 echten Bewertungen (Ø 4,8 Sterne) und 160.000 Euro Jahresumsatz hat einmalig 8 Fake Reviews gekauft. Er bemerkte es selbst und informierte euch.'},
+   vs:'Wie entscheidet ihr?',
+   opts:['Zero Tolerance: Sperrung. Die Regel muss gelten — auch für langjährige Partner.','Adaptive Response: Keine Sperrung. Kontext und Selbstmeldung rechtfertigen eine andere Entscheidung.'],
+   result:'Weder Konsequenz ist falsch — aber beide haben systemische Folgen. Zero Tolerance schützt die Glaubwürdigkeit der Regel. Adaptive Response schützt die Glaubwürdigkeit des Urteilsvermögens. Ostrom (1990): Robuste Governance kombiniert klare Regeln mit proportionalen Sanktionen — kein "immer" und kein "manchmal".',
+   lens:'Die härtere Frage: Würdet ihr genauso entscheiden, wenn der Anbieter 4 Monate alt wäre und 20 Bewertungen hätte? Wenn nein — ist euer System wirklich eine Regel oder ein Ermessensspielraum mit Verkleidung?'},
+  {
+   title:'Kontrolle vs. Vertrauen',
+   left:{hd:'Verhaltensmonitoring',txt:'Euer Data-Team schlägt vor: Nutzerverhalten auf der Plattform vollständig zu tracken (Klickpfade, Verweildauer, Kommunikation), um Betrugsrisiken um 38% zu senken. Die Daten werden anonymisiert ausgewertet.'},
+   right:{hd:'Vertrauensbasis',txt:'Vollständiges Tracking signalisiert Misstrauen gegenüber allen Nutzenden — auch den ehrlichen 94%. Das widerspricht der Selbstdarstellung als "Plattform für transparente Zusammenarbeit."'},
+   vs:'Wie gestaltet ihr die Sicherheitsarchitektur?',
+   opts:['Vollständiges Monitoring: Sicherheit durch Kontrolle, Transparenz über das Verfahren.','Gezieltes Monitoring: Nur bei konkretem Verdacht, auf Basis klar definierter Trigger.'],
+   result:'Beide Modelle haben eine Logik — und beide haben Kosten. Vollständiges Monitoring schützt besser, aber verändert das Verhältnis zur Plattform grundlegend. Gezieltes Monitoring bewahrt Autonomie, überlässt aber mehr dem Zufall.',
+   lens:'Luhmann (1979): Vertrauen und Kontrolle sind keine Gegensätze — aber sie stehen in einem Spannungsverhältnis. Mehr Kontrolle kann Vertrauen ersetzen — oder es zerstören. Die entscheidende Frage: Vertraut ihr euren Nutzenden — oder verwaltet ihr sie?'},
+  {
+   title:'Systeminteresse vs. Nutzerinteresse',
+   left:{hd:'Engagement-Optimierung',txt:'Euer Algorithmus bevorzugt Creator mit hoher Interaktionsrate. Das maximiert Plattform-Engagement und Werbeeinnahmen. Nutzer:innen sehen das, was sie statistisch am häufigsten anklicken.'},
+   right:{hd:'Nutzendensouveränität',txt:'Hohe Interaktion ist nicht dasselbe wie Qualität, Relevanz oder Vertrauenswürdigkeit. Euer System optimiert für Klicks — nicht für das, was Nutzenden wirklich dient. Sie sehen nicht, was gut ist, sondern was aktivierend ist.'},
+   vs:'Wie definiert ihr "Relevanz" in eurem Algorithmus?',
+   opts:['Engagement-First: Was geklickt wird, ist relevant — der Markt spricht.','Nutzendensouveränität: Explizite Nutzerpräferenzen steuern das Ranking, nicht implizites Verhalten.'],
+   result:'Engagement-Optimierung ist nicht neutral — sie bevorzugt das Emotionale, Kontroverse und Einfache über das Komplexe, Nuancierte und Genaue. Zuboff (2019): Plattformen, die Verhalten als Rohstoff nutzen, sind nicht neutral. Sie gestalten aktiv, was als wertvoll erscheint.',
+   lens:'Die härtere Frage: Wenn ihr wüsstet, dass euer Algorithmus Nutzende systematisch in bestimmte Richtungen lenkt — und das euren Umsatz maximiert — würdet ihr ihn ändern? Was wäre eure Antwort wert, wenn es keine Konsequenzen hätte?'},
+];
+
+// MECHANISMEN — 12
+const MECHS=[
+  {id:'escrow',icon:'🔐',n:'Escrow-System',d:'Zahlungen bleiben bei neutralem Intermediär bis beide Parteien Erfüllung bestätigen.',sw:'Bremst zuverlässige Partner:innen. Skaliert schlecht.',str:'fai',badge:'Fairness',bc:'#a29bfe'},
+  {id:'rating',icon:'⭐',n:'Reputationssystem',d:'Bewertungshistorie ist transparent, persistent und für alle einsehbar.',sw:'Anfällig für Review-Manipulation. Newcomer strukturell benachteiligt.',str:'int',badge:'Integrität',bc:'#2ecc71'},
+  {id:'konfidenz',icon:'📊',n:'Konfidenz-Indikator',d:'Systemunsicherheit wird quantifiziert und bei jeder Ausgabe sichtbar gemacht.',sw:'Nutzer:innen müssen Statistik interpretieren können.',str:'tra',badge:'Transparenz',bc:'#00cec9'},
+  {id:'human',icon:'👤',n:'Human-in-the-Loop',d:'Kritische Systemausgaben werden vor Weitergabe menschlich geprüft.',sw:'Skaliert nicht. Erzeugt Bottlenecks. Qualität hängt an Prüfer:in.',str:'res',badge:'Resilienz',bc:'#f5b731'},
+  {id:'audit',icon:'🔍',n:'Externe Prüfung',d:'Unabhängige Drittinstanz auditiert das System periodisch.',sw:'Aufwändig. Prüfer:in muss selbst vertrauenswürdig sein.',str:'int',badge:'Integrität',bc:'#2ecc71'},
+  {id:'disclose',icon:'📋',n:'Disclosure-Pflicht',d:'Interessenkonflikte müssen proaktiv, vollständig und sichtbar offengelegt werden.',sw:'Compliance-Aufwand. Kann formal eingehalten, inhaltlich umgangen werden.',str:'tra',badge:'Transparenz',bc:'#00cec9'},
+  {id:'streit',icon:'⚖️',n:'Streitbeilegung',d:'Strukturierter, transparenter Prozess für Beschwerden und Eskalationen.',sw:'Aufwändig für Plattform. Kann strategisch missbraucht werden.',str:'fai',badge:'Fairness',bc:'#a29bfe'},
+  {id:'verif',icon:'🪪',n:'Identitätsprüfung',d:'Alle Teilnehmenden werden vor Plattformzugang verifiziert.',sw:'Ausschlusswirkung. Datenschutz-Fragen. Verwaltungsaufwand.',str:'int',badge:'Integrität',bc:'#2ecc71'},
+  {id:'monitor',icon:'🔎',n:'Verhaltensmonitoring',d:'Systematische Analyse von Nutzungsmustern zur Betrugserkennung.',sw:'Datenschutz. Misstrauenssignal. Gefahr des Mission Creep.',str:'res',badge:'Resilienz',bc:'#f5b731'},
+  {id:'anon',icon:'🎭',n:'Anonymitätsoption',d:'Nutzer:innen können anonym interagieren, Plattform kennt Identität.',sw:'Anonymität kann Fehlverhalten begünstigen.',str:'tra',badge:'Transparenz',bc:'#00cec9'},
+  {id:'sandbox',icon:'🔬',n:'Sandbox-Modus',d:'Neue Accounts starten in eingeschränkter Umgebung bis Vertrauensschwelle erreicht.',sw:'Diskriminierungsgefahr. Neue Accounts dauerhaft benachteiligt.',str:'res',badge:'Resilienz',bc:'#f5b731'},
+  {id:'coop',icon:'🤝',n:'Community-Governance',d:'Erfahrene Nutzende beteiligen sich an Regelsetzung und Streitbeilegung.',sw:'Anfällig für Mehrheitstyrannei. Aufwändig. Ungleiche Beteiligung.',str:'fai',badge:'Fairness',bc:'#a29bfe'},
+];
+
+// REFLEXIONSFRAGEN
+const REF_QS=[
+  {hd:'Dein Escrow-Szenario',text:'Ein neuer Anbieter auf eurer Plattform mit nur 3 Bewertungen beschwert sich: Das Escrow-System benachteiligte ihn gegenüber einem etablierten Anbieter, der direktes Payment erhält. Er fragt: "Warum gilt das Gleiche nicht für alle?" Was antwortet ihr?',
+   opts:['Regeln müssen für alle gleich gelten — auch Escrow. Wir überarbeiten das System.','Das Risiko-Profil neuer Accounts unterscheidet sich. Asymmetrie ist fair, wenn sie transparent ist.','Wir informieren ihn über den Prozess und weisen auf die Möglichkeit zur Reputation-Aufbau hin.','Das ist ein Designfehler. Wir brauchen einen Übergangsmechanismus für schnell wachsende Accounts.'],
+   c:null,fb:'Kein richtige Antwort — aber eine wichtige Erkenntnis: Jedes Vertrauenssystem hat blinde Flecken. Die Frage ist nicht, ob Asymmetrien existieren, sondern ob sie erklärt, begrenzt und überprüfbar sind. (Ostrom, 1990)'},
+  {hd:'Dein Transparenz-Szenario',text:'Ein Journalist fragt euch: "Auf welcher Grundlage entscheidet euer System, welche Creator als \'vertrauenswürdig\' gelten?" Wie würdet ihr antworten, wenn ihr vollständig ehrlich wärt?',
+   opts:['Auf Basis unserer dokumentierten Kriterien — die öffentlich einsehbar sind.','Auf Basis eines Algorithmus, dessen genaue Gewichtung wir nicht vollständig offenlegen.','Auf Basis einer Kombination aus Metriken und Redaktion — mit Ermessensspielraum.','Auf Basis von Kundendaten, die wir nicht im Detail kommunizieren können.'],
+   c:null,fb:'Transparenz bedeutet nicht nur Offenlegung — es bedeutet Rechenschaftsfähigkeit. Die unbequeme Frage: Könntet ihr jedem Nutzenden erklären, warum er das sieht, was er sieht? Wenn nicht: Ist das Transparenz oder nur die Idee davon?'},
+  {hd:'Dein Resilienz-Szenario',text:'Euer System fällt für 6 Stunden aus. Alle aktiven Transaktionen sind in Schwebe. Welches Element eurer Architektur versagt hier — und was wäre euer nächster Schritt?',
+   opts:['Wir haben Redundanz eingebaut — das System fängt sich selbst auf.','Human-in-the-Loop übernimmt: Mitarbeitende sichern kritische Transaktionen manuell.','Wir kommunizieren sofort an alle Betroffenen — Unsicherheit muss transparent sein.','Wir analysieren zuerst die Ursache, dann kommunizieren wir — Panik hilft nicht.'],
+   c:null,fb:'Resilienz ist nicht Unverwundbarkeit — es ist die Fähigkeit, unter Stress die Kernfunktion zu erhalten. Die Frage ist nicht ob ein System ausfällt, sondern was dann passiert. Luhmann: Vertrauen ist die Bereitschaft, Risiken einzugehen — das setzt voraus, dass Fehlerfolgen beherrschbar sind.'},
+  {hd:'Dein Integritäts-Szenario',text:'Eine bekannte Brand bietet euch an, ihr Verifizierungsabzeichen auf ihrer Landingpage zu nutzen — gegen eine Lizenzgebühr. Das Badge würde suggerieren, dass ihre Produkte eurer Qualitätsprüfung entsprechen. Tun sie aber nicht — es gibt keine Prüfung. Was tut ihr?',
+   opts:['Ablehnen. Das Badge repräsentiert etwas, das nicht existiert.','Annehmen — aber mit Hinweis, dass das Badge Plattformzugehörigkeit, nicht Qualität signalisiert.','Eine echte Qualitätsprüfung einführen und dann lizenzieren.','Nachfragen, was die Brand genau kommunizieren möchte — dann entscheiden.'],
+   c:null,fb:'Integrität bedeutet: Was ihr signalisiert, muss dem entsprechen, was dahinter steht. Ein Badge, das etwas verspricht, das nicht existiert, ist simuliertes Vertrauen — erzeugt durch euch. (Mayer et al., 1995: Integrität ist die Kerndimension von Vertrauenswürdigkeit.)'},
+];
+
+// ═══════════════════════════════════════════════
+// STATE & HELPERS
+// ═══════════════════════════════════════════════
+const G={
+  name:'',tcs:{int:0,fai:0,tra:0,res:0},maxTCS:1,
+  scanI:0,scanAnswers:{},
+  crisisI:0,crisisAnswers:{},
+  dilI:0,dilAnswers:{},
+  archPicks:[],refI:0,refAnswers:{}
+};
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');}
+function addTCS(pts){Object.keys(pts).forEach(k=>G.tcs[k]=(G.tcs[k]||0)+(pts[k]||0));updateHUD();}
+function updateHUD(){
+  const t=tot(G.tcs);
+  document.getElementById('tbTcs').textContent='TCS '+t;
+  document.getElementById('pfill').style.width=Math.min(t/G.maxTCS*100,100)+'%';
+}
+function pillsHtml(sc){return Object.keys(sc).map(k=>`<span class="tp" style="color:${TCC[k]};border-color:${TCC[k]}28">${TCLB[k]} +${sc[k]}</span>`).join('');}
+function phaseDots(cur){
+  ['pd1','pd2','pd3','pd4'].forEach((id,i)=>{
+    document.getElementById(id).className='pd'+(i<cur-1?' done':i===cur-1?' cur':'');
+  });
+}
+
+// ═══════════════════════════════════════════════
+// LOBBY
+// ═══════════════════════════════════════════════
+function startGame(){
+  const n=document.getElementById('playerName').value.trim();
+  if(!n){document.getElementById('playerName').style.borderColor='var(--red)';return;}
+  G.name=n;
+  // max TCS estimate
+  const sm=SCAN_Q.length*4;
+  const cm=CRISES.reduce((s,c)=>s+tot(c.opts.reduce((a,b)=>tot(b.sc)>tot(a.sc)?b:a).sc),0);
+  G.maxTCS=Math.max(sm+cm+6,1);
+  document.getElementById('tbName').textContent=n;
+  document.getElementById('topbar').classList.add('on');
+  document.getElementById('pbar').classList.add('on');
+  document.getElementById('pdots').classList.add('on');
+  phaseDots(1);document.getElementById('tbPh').textContent='Phase 01 · Scan';
+  initScan();
+}
+
+// ═══════════════════════════════════════════════
+// PHASE 1: TRUST SCAN
+// ═══════════════════════════════════════════════
+function initScan(){show('s-scan');renderScan();}
+function renderScan(){
+  const q=SCAN_Q[G.scanI],ans=G.scanAnswers[G.scanI];
+  const dots=SCAN_Q.map((_,i)=>`<div class="qdot ${i<G.scanI?'done':i===G.scanI?'cur':''}"></div>`).join('');
+  const w=document.getElementById('scanW');
+  let h=`<div class="qdots">${dots}</div>`;
+  h+=`<div class="qcard" id="qc${G.scanI}">
+    <div class="qcard-ctx">${q.ctx}</div>
+    <div class="qcard-body">
+      <div class="qcard-lede">${q.lede}</div>
+      <div class="qcard-text">${q.text}</div>
+      <div class="qcard-detail">${q.detail}</div>
+      <div class="qcard-q">→ ${q.q}</div>
+    </div>
+  </div>`;
+  h+=`<div class="qopts${ans!==undefined?' on':''}" id="qopts${G.scanI}">`;
+  Object.entries(STYPES).forEach(([k,v])=>{
+    let c='qo';
+    if(ans!==undefined){if(k===q.c)c+=' ok';else if(k===ans&&ans!==q.c)c+=' no';c+=' off';}
+    h+=`<div class="${c}" onclick="pickScan('${k}')">${v}</div>`;
+  });
+  h+=`</div>`;
+  h+=`<div class="fb${ans!==undefined?' on':''}" id="fb${G.scanI}">`;
+  if(ans!==undefined){
+    if(ans===q.c)h+=`<div class="fb-pts">✓ Korrekt · +${tot(STCS[q.c])} TCS</div>`;
+    h+=`<div class="fb-main">${q.fb}</div>`;
+    h+=`<div class="fb-theory" id="fbt${G.scanI}">${q.theory}</div>`;
+    if(G.scanI<SCAN_Q.length-1){
+      h+=`<button class="btn bg2" id="scanNextBtn">Weiter →</button>`;
+    } else {
+      h+=`<button class="btn bgrn" id="scanNextBtn">Weiter zu Phase 2 — Krisenraum →</button>`;
+    }
+  }
+  h+=`</div>`;
+  w.innerHTML=h;
+
+  if(ans===undefined){
+    // progressive reveal: lede→text→detail+q
+    const el=document.getElementById('qc'+G.scanI);
+    setTimeout(()=>{const e=el.querySelector('.qcard-lede');if(e)e.classList.add('on');},400);
+    setTimeout(()=>{const e=el.querySelector('.qcard-text');if(e)e.classList.add('on');},6000);
+    setTimeout(()=>{
+      const e=el.querySelector('.qcard-detail');if(e)e.classList.add('on');
+      const q2=el.querySelector('.qcard-q');if(q2)q2.classList.add('on');
+      const opts=document.getElementById('qopts'+G.scanI);
+      if(opts)opts.classList.add('on');
+    },14000);
+    // reading indicator
+    const lock=document.createElement('div');lock.className='read-lock';
+    lock.innerHTML=`<div class="rl-bar"><div class="rl-fill" id="rlf${G.scanI}"></div></div><div class="rl-msg" id="rlm${G.scanI}">Lies sorgfältig — Optionen erscheinen gleich</div>`;
+    w.appendChild(lock);
+    const fill=document.getElementById('rlf'+G.scanI);
+    const msg=document.getElementById('rlm'+G.scanI);
+    let rem=14;
+    fill.style.transition='width 14s linear';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width='100%';}));
+    const t=setInterval(()=>{
+      rem--;msg.textContent=rem>0?'Lies sorgfältig — noch '+rem+'s':'Optionen verfügbar';
+      if(rem<=0){clearInterval(t);lock.remove();}
+    },1000);
+  } else {
+    // post-answer: show theory after 6s, then countdown on Weiter
+    setTimeout(()=>{const e=document.getElementById('fbt'+G.scanI);if(e)e.classList.add('on');},3000);
+    const nb=document.getElementById('scanNextBtn');
+    if(nb){
+      const label=nb.textContent;
+      const fn=G.scanI<SCAN_Q.length-1?nextScan:goToCrisis;
+      countdownBtn(nb,8,label,fn);
+    }
+  }
+}
+function pickScan(k){
+  if(G.scanAnswers[G.scanI]!==undefined)return;
+  G.scanAnswers[G.scanI]=k;
+  if(k===SCAN_Q[G.scanI].c)addTCS(STCS[k]);
+  renderScan();
+}
+function nextScan(){G.scanI++;renderScan();}
+function goToCrisis(){phaseDots(2);document.getElementById('tbPh').textContent='Phase 02 · Krisen';initCrisis();}
+
+// ═══════════════════════════════════════════════
+// PHASE 2: KRISENRAUM
+// ═══════════════════════════════════════════════
+function initCrisis(){show('s-crisis');renderCrisis();}
+function renderCrisis(){
+  const cr=CRISES[G.crisisI],ans=G.crisisAnswers[G.crisisI];
+  const best=cr.opts.reduce((a,b)=>tot(b.sc)>tot(a.sc)?b:a);
+  const worst=cr.opts.reduce((a,b)=>tot(b.sc)<tot(a.sc)?b:a);
+  const dots=CRISES.map((_,i)=>`<div class="qdot ${i<G.crisisI?'done':i===G.crisisI?'cur':''}"></div>`).join('');
+  const w=document.getElementById('crisisW');
+  let h=`<div class="qdots">${dots}</div>`;
+  h+=`<div class="cr-header" id="crh${G.crisisI}">
+    <div class="cr-ico">🚨</div>
+    <div><div class="cr-tag">${cr.ctx}</div><div class="cr-title">${cr.title}</div></div>
+  </div>`;
+  h+=`<div class="qcard" style="margin-bottom:12px">
+    <div class="qcard-body" style="padding:16px 20px">
+      <div class="qcard-lede" id="crl${G.crisisI}">${cr.lede}</div>
+      <div class="qcard-text" id="crt${G.crisisI}">${cr.text}</div>
+    </div>
+  </div>`;
+  h+=`<div class="cr-opts${ans!==undefined?' on':''}" id="cro${G.crisisI}">`;
+  cr.opts.forEach((o,i)=>{
+    let c='cro';
+    if(ans!==undefined){
+      if(i===ans)c+=o===best?' best':o===worst?' worst':' sel';
+      else if(o===best)c+=' best';
+      c+=' off';
+    }
+    h+=`<div class="${c}" onclick="pickCrisis(${i})"><span class="ol">${o.l}</span><span>${o.t}</span></div>`;
+  });
+  h+=`</div>`;
+  h+=`<div id="crfb${G.crisisI}" style="display:${ans!==undefined?'block':'none'}">`;
+  if(ans!==undefined){
+    h+=`<div class="cr-reasoning on">${cr.opts[ans].r}</div>`;
+    h+=`<div class="tcs-pills on">${pillsHtml(cr.opts[ans].sc)}</div>`;
+    if(G.crisisI<CRISES.length-1)h+=`<button class="btn bg2" id="crNextBtn">Nächste Krise →</button>`;
+    else h+=`<button class="btn bgrn" id="crNextBtn">Weiter zu Phase 3 — Dilemmata →</button>`;
+  }
+  h+=`</div>`;
+  w.innerHTML=h;
+
+  if(ans===undefined){
+    // reveal: lede immediately, text after 7s, options after 16s
+    setTimeout(()=>{const e=document.getElementById('crl'+G.crisisI);if(e)e.classList.add('on');},300);
+    setTimeout(()=>{const e=document.getElementById('crt'+G.crisisI);if(e)e.classList.add('on');},7000);
+    setTimeout(()=>{const e=document.getElementById('cro'+G.crisisI);if(e)e.classList.add('on');lock.remove();clearInterval(tt);},16000);
+    const lockDiv=document.createElement('div');lockDiv.className='read-lock';
+    lockDiv.innerHTML=`<div class="rl-bar"><div class="rl-fill" id="crlf${G.crisisI}"></div></div><div class="rl-msg" id="crlm${G.crisisI}">Analyse einlesen — noch 16s</div>`;
+    w.appendChild(lockDiv);
+    const lock=lockDiv;
+    const fill=document.getElementById('crlf'+G.crisisI);
+    const msg=document.getElementById('crlm'+G.crisisI);
+    let rem=16;
+    fill.style.transition='width 16s linear';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width='100%';}));
+    const tt=setInterval(()=>{rem--;msg.textContent=rem>0?'Analyse einlesen — noch '+rem+'s':'Optionen verfügbar';if(rem<=0)clearInterval(tt);},1000);
+  }
+}
+function pickCrisis(i){
+  if(G.crisisAnswers[G.crisisI]!==undefined)return;
+  G.crisisAnswers[G.crisisI]=i;
+  addTCS(CRISES[G.crisisI].opts[i].sc);
+  // Show feedback
+  const fb=document.getElementById('crfb'+G.crisisI);
+  if(fb)fb.style.display='block';
+  // Style option buttons
+  const cr=CRISES[G.crisisI];
+  const best=cr.opts.reduce((a,b)=>tot(b.sc)>tot(a.sc)?b:a);
+  const worst=cr.opts.reduce((a,b)=>tot(b.sc)<tot(a.sc)?b:a);
+  document.querySelectorAll('#cro'+G.crisisI+' .cro').forEach((el,j)=>{
+    el.classList.add('off');
+    if(j===i)el.classList.add(cr.opts[j]===best?'best':cr.opts[j]===worst?'worst':'sel');
+    else if(cr.opts[j]===best)el.classList.add('best');
+  });
+  // Append Weiter button dynamically
+  const label=G.crisisI<CRISES.length-1?'Nächste Krise →':'Weiter zu Phase 3 — Dilemmata →';
+  const fn=G.crisisI<CRISES.length-1?nextCrisis:goToDilemma;
+  const nb=document.createElement('button');
+  nb.id='crNextBtn';nb.className='btn bg2';nb.style.marginTop='8px';
+  document.getElementById('crisisW').appendChild(nb);
+  countdownBtn(nb,10,label,fn);
+}
+function nextCrisis(){G.crisisI++;renderCrisis();}
+function goToDilemma(){phaseDots(3);document.getElementById('tbPh').textContent='Phase 03 · Dilemmata';initDilemma();}
+
+// ═══════════════════════════════════════════════
+// PHASE 3: DILEMMATA
+// ═══════════════════════════════════════════════
+function initDilemma(){show('s-dilemma');renderDilemma();}
+function renderDilemma(){
+  const d=DILEMMATA[G.dilI],ans=G.dilAnswers[G.dilI];
+  const dots=DILEMMATA.map((_,i)=>`<div class="qdot ${i<G.dilI?'done':i===G.dilI?'cur':''}"></div>`).join('');
+  const w=document.getElementById('dilemmaW');
+  let h=`<div class="qdots">${dots}</div>`;
+  h+=`<div class="dil-card">
+    <div class="dil-top" id="diltop${G.dilI}" style="display:none">
+      <div class="dil-side"><div class="dil-side-hd" style="color:var(--blue)">${d.left.hd}</div>${d.left.txt}</div>
+      <div class="dil-side"><div class="dil-side-hd" style="color:var(--gold)">${d.right.hd}</div>${d.right.txt}</div>
+    </div>
+    <div class="dil-vs" id="dilvs${G.dilI}" style="display:none">⚡ ${d.vs}</div>
+    <div class="dil-opts${ans!==undefined?' on':''}" id="dilopt${G.dilI}" style="padding:0 18px 14px">
+      ${d.opts.map((o,i)=>{
+        let c='dilo';
+        if(ans!==undefined){if(i===ans)c+=' sel';c+=' off';}
+        return `<div class="${c}" onclick="pickDil(${i})">${o}</div>`;
+      }).join('')}
+    </div>
+    <div class="dil-result${ans!==undefined?' on':''}" id="dilr${G.dilI}">
+      ${ans!==undefined?`<div class="dil-neither">${d.result}</div><div class="dil-lens">${d.lens}</div>`:''}
+    </div>
+  </div>`;
+  if(ans!==undefined){
+    if(G.dilI<DILEMMATA.length-1)h+=`<button class="btn bg2" id="dilNextBtn" style="margin-top:8px">Nächstes Dilemma →</button>`;
+    else h+=`<button class="btn bgrn" id="dilNextBtn" style="margin-top:8px">Weiter zu Phase 4 — Architektur →</button>`;
+  }
+  w.innerHTML=h;
+
+  if(ans===undefined){
+    // reveal top after 8s, vs after 14s, options after 22s
+    setTimeout(()=>{const e=document.getElementById('diltop'+G.dilI);if(e)e.style.display='grid';},8000);
+    setTimeout(()=>{const e=document.getElementById('dilvs'+G.dilI);if(e)e.style.display='block';},14000);
+    setTimeout(()=>{const e=document.getElementById('dilopt'+G.dilI);if(e)e.classList.add('on');lock.remove();clearInterval(tt);},22000);
+    const lockDiv=document.createElement('div');lockDiv.className='read-lock';
+    lockDiv.innerHTML=`<div class="rl-bar"><div class="rl-fill" id="dlf${G.dilI}"></div></div><div class="rl-msg" id="dlm${G.dilI}">Spannungsfeld erschließen — noch 22s</div>`;
+    w.appendChild(lockDiv);const lock=lockDiv;
+    const fill=document.getElementById('dlf'+G.dilI);const msg=document.getElementById('dlm'+G.dilI);
+    let rem=22;fill.style.transition='width 22s linear';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width='100%';}));
+    const tt=setInterval(()=>{rem--;msg.textContent=rem>0?'Spannungsfeld erschließen — noch '+rem+'s':'Optionen verfügbar';if(rem<=0)clearInterval(tt);},1000);
+  } else {
+    const nb=document.getElementById('dilNextBtn');
+    if(nb){const label=nb.textContent;const fn=G.dilI<DILEMMATA.length-1?nextDil:goToArch;countdownBtn(nb,20,label,fn);}
+  }
+}
+function pickDil(i){
+  if(G.dilAnswers[G.dilI]!==undefined)return;
+  G.dilAnswers[G.dilI]=i;
+  document.querySelectorAll('#dilopt'+G.dilI+' .dilo').forEach((el,j)=>{el.classList.add('off');if(j===i)el.classList.add('sel');});
+  document.getElementById('dilopt'+G.dilI).classList.add('on');
+  const r=document.getElementById('dilr'+G.dilI);
+  if(r){r.innerHTML=`<div class="dil-neither">${DILEMMATA[G.dilI].result}</div><div class="dil-lens">${DILEMMATA[G.dilI].lens}</div>`;r.classList.add('on');}
+  const w=document.getElementById('dilemmaW');
+  const nb=document.createElement('button');
+  nb.className='btn bg2';nb.style.marginTop='8px';
+  const label=G.dilI<DILEMMATA.length-1?'Nächstes Dilemma →':'Weiter zu Phase 4 — Architektur →';
+  const fn=G.dilI<DILEMMATA.length-1?nextDil:goToArch;
+  nb.id='dilNextBtn';w.appendChild(nb);
+  countdownBtn(nb,20,label,fn);
+}
+function nextDil(){G.dilI++;renderDilemma();}
+function goToArch(){phaseDots(4);document.getElementById('tbPh').textContent='Phase 04 · Architektur';initArch();}
+
+// ═══════════════════════════════════════════════
+// PHASE 4: ARCHITEKTUR + REFLEXION
+// ═══════════════════════════════════════════════
+let archPicks=[];
+function initArch(){show('s-arch');archPicks=[];renderArch();}
+function renderArch(){
+  const at={int:0,fai:0,tra:0,res:0};
+  archPicks.forEach(id=>{const m=MECHS.find(x=>x.id===id);if(m)at[m.str]+=2;});
+  let h=`<div class="radar-wrap"><canvas id="rc" width="180" height="180" style="flex-shrink:0"></canvas>
+    <div class="rl">
+      ${['int','fai','tra','res'].map(k=>`<div class="rl-row"><div class="rl-dot" style="background:${TCC[k]}"></div><span class="rl-n">${TCL[k]}</span><span class="rl-v" style="color:${TCC[k]}">${at[k]}</span></div>`).join('')}
+    </div>
+  </div>`;
+  h+=`<div class="arch-sub">${archPicks.length}/3 Mechanismen gewählt — lest die Trade-offs sorgfältig.</div>`;
+  h+=`<div class="mg">`;
+  MECHS.forEach(m=>{
+    const sel=archPicks.includes(m.id),dim=!sel&&archPicks.length>=3;
+    h+=`<div class="mcard ${sel?'pick':''} ${dim?'dim':''}" onclick="toggleArch('${m.id}')">
+      <div class="mc-ck">✓</div><div class="mcard-ico">${m.icon}</div>
+      <div class="mcard-n">${m.n}</div><div class="mcard-d">${m.d}</div>
+      <div class="mcard-sw">⚠ ${m.sw}</div>
+      <span class="mbadge" style="color:${m.bc};background:${m.bc}18;border:1px solid ${m.bc}35">${m.badge}</span>
+    </div>`;
+  });
+  h+=`</div>`;
+  h+=`<button class="btn ${archPicks.length>=3?'bgo':'bdim'}" id="archSubmit" onclick="submitArch()">Architektur einreichen → Reflexionsfragen</button>`;
+  document.getElementById('archW').innerHTML=h;
+  drawRadar(at);
+}
+function toggleArch(id){
+  const i=archPicks.indexOf(id);
+  if(i>=0)archPicks.splice(i,1);else{if(archPicks.length>=3)return;archPicks.push(id);}
+  renderArch();
+}
+function submitArch(){
+  if(archPicks.length<3)return;
+  G.archPicks=archPicks;
+  archPicks.forEach(id=>{const m=MECHS.find(x=>x.id===id);if(m)addTCS({[m.str]:2});});
+  renderReflection();
+}
+
+function renderReflection(){
+  const q=REF_QS[G.refI];
+  const ans=G.refAnswers[G.refI];
+  const dots=REF_QS.map((_,i)=>`<div class="qdot ${i<G.refI?'done':i===G.refI?'cur':''}"></div>`).join('');
+  const w=document.getElementById('archW');
+  let h=`<div style="font-family:var(--fm);font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pur);margin-bottom:14px">◈ Reflexionsfragen zu deiner Architektur</div>`;
+  h+=`<div class="qdots">${dots}</div>`;
+  h+=`<div class="ref-q" id="refq${G.refI}">
+    <div class="ref-q-hd" id="rqh${G.refI}" style="display:none">${q.hd}</div>
+    <div class="ref-q-text" id="rqt${G.refI}" style="display:none">${q.text}</div>
+    ${ans!==undefined?`<div class="ref-opts">${q.opts.map((o,i)=>`<div class="refo${i===ans?' sel':''} off">${o}</div>`).join('')}</div>
+    <div class="fb-main" style="margin-top:10px;display:block" id="rqfb${G.refI}">${q.fb}</div>`
+    :`<div class="ref-opts" id="rqopts${G.refI}" style="display:none">${q.opts.map((o,i)=>`<div class="refo" onclick="pickRef(${i})">${o}</div>`).join('')}</div>`}
+  </div>`;
+  if(ans!==undefined){
+    if(G.refI<REF_QS.length-1)h+=`<button class="btn bg2" id="refNextBtn">Nächste Frage →</button>`;
+    else h+=`<button class="btn bgrn" id="refNextBtn">Zur Auswertung →</button>`;
+  }
+  w.innerHTML=h;
+  if(ans===undefined){
+    setTimeout(()=>{const e=document.getElementById('rqh'+G.refI);if(e)e.style.display='block';},500);
+    setTimeout(()=>{const e=document.getElementById('rqt'+G.refI);if(e)e.style.display='block';},7000);
+    setTimeout(()=>{const e=document.getElementById('rqopts'+G.refI);if(e)e.style.display='flex';lock.remove();clearInterval(tt);},18000);
+    const lockDiv=document.createElement('div');lockDiv.className='read-lock';
+    lockDiv.innerHTML=`<div class="rl-bar"><div class="rl-fill" id="rlrf${G.refI}"></div></div><div class="rl-msg" id="rlrm${G.refI}">Szenario einlesen — noch 18s</div>`;
+    w.appendChild(lockDiv);const lock=lockDiv;
+    const fill=document.getElementById('rlrf'+G.refI);const msg=document.getElementById('rlrm'+G.refI);
+    let rem=18;fill.style.transition='width 18s linear';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width='100%';}));
+    const tt=setInterval(()=>{rem--;msg.textContent=rem>0?'Szenario einlesen — noch '+rem+'s':'Optionen verfügbar';if(rem<=0)clearInterval(tt);},1000);
+  } else {
+    const nb=document.getElementById('refNextBtn');
+    if(nb){const label=nb.textContent;const fn=G.refI<REF_QS.length-1?nextRef:showResults;countdownBtn(nb,20,label,fn);}
+  }
+}
+function pickRef(i){
+  if(G.refAnswers[G.refI]!==undefined)return;
+  G.refAnswers[G.refI]=i;
+  document.querySelectorAll('#rqopts'+G.refI+' .refo').forEach((el,j)=>{el.classList.add('off');if(j===i)el.classList.add('sel');});
+  const fb=document.createElement('div');fb.className='fb-main';fb.style.marginTop='10px';fb.style.display='block';
+  fb.textContent=REF_QS[G.refI].fb;
+  document.getElementById('refq'+G.refI).appendChild(fb);
+  const w=document.getElementById('archW');
+  const nb=document.createElement('button');nb.className='btn bg2';nb.style.marginTop='10px';
+  const label=G.refI<REF_QS.length-1?'Nächste Frage →':'Zur Auswertung →';
+  const fn=G.refI<REF_QS.length-1?nextRef:showResults;
+  nb.id='refNextBtn';w.appendChild(nb);
+  countdownBtn(nb,20,label,fn);
+}
+function nextRef(){G.refI++;renderReflection();}
+
+// RADAR
+function drawRadar(s){
+  const cv=document.getElementById('rc');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=70;
+  ctx.clearRect(0,0,W,H);
+  [.33,.67,1].forEach(f=>{ctx.beginPath();ctx.moveTo(cx,cy-R*f);ctx.lineTo(cx+R*f,cy);ctx.lineTo(cx,cy+R*f);ctx.lineTo(cx-R*f,cy);ctx.closePath();ctx.strokeStyle='rgba(56,197,255,.07)';ctx.lineWidth=1;ctx.stroke();});
+  [[cx,cy-R],[cx+R,cy],[cx,cy+R],[cx-R,cy]].forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.strokeStyle='rgba(56,197,255,.1)';ctx.stroke();});
+  const mx=6;
+  const pts=[[cx,cy-R*(s.int||0)/mx],[cx+R*(s.fai||0)/mx,cy],[cx,cy+R*(s.tra||0)/mx],[cx-R*(s.res||0)/mx,cy]];
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.closePath();
+  ctx.fillStyle='rgba(56,197,255,.14)';ctx.fill();ctx.strokeStyle='#38c5ff';ctx.lineWidth=1.5;ctx.stroke();
+  pts.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle='#38c5ff';ctx.fill();});
+  ctx.font='8px Share Tech Mono';ctx.textAlign='center';
+  [['INT',cx,cy-R-10],['FAI',cx+R+16,cy+3],['TRA',cx,cy+R+12],['RES',cx-R-16,cy+3]].forEach(([t,x,y],i)=>{
+    ctx.fillStyle=['#2ecc71','#a29bfe','#00cec9','#f5b731'][i];ctx.fillText(t,x,y);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// RESULTS — THE TWIST
+// ═══════════════════════════════════════════════
+function showResults(){
+  show('s-results');
+  document.getElementById('tbPh').textContent='Auswertung';
+  document.getElementById('pdots').classList.remove('on');
+  const total=tot(G.tcs);
+  const pct=Math.min(Math.round(total/G.maxTCS*100),100);
+  const grade=pct>=78?'VERTRAUENSWÜRDIG':pct>=58?'SOLIDE':pct>=38?'AUSBAUFÄHIG':'STRUKTURELL FRAGIL';
+  const gcol=pct>=78?'#2ecc71':pct>=58?'#38c5ff':pct>=38?'#f5b731':'#ff4757';
+  const dims=Object.entries(G.tcs).sort((a,b)=>b[1]-a[1]);
+  const strongest=dims[0][0],weakest=dims[dims.length-1][0];
+  const prof={
+    int:{s:'Verlässlichkeit und Regelklarheit — Verhalten wird vorhersehbar.',w:'Integrität ohne Fairness kann starr werden. Wer trägt das Risiko bei Systemfehlern?'},
+    fai:{s:'Fairness und Risikoverteilung — alle Parteien werden mitgedacht.',w:'Fairness ohne Transparenz ist schwer überprüfbar. Wer entscheidet am Ende, was fair ist?'},
+    tra:{s:'Sichtbarkeit und Offenlegung — Nutzende können informiert entscheiden.',w:'Transparenz ohne Resilienz hilft nicht, wenn das System unter Stress kollabiert.'},
+    res:{s:'Stabilität und Rückfallebenen — das System überlebt eigene Fehler.',w:'Resilienz ohne Integrität kann Robustheit mit Intransparenz verwechseln.'},
+  };
+  const mechNames=G.archPicks.map(id=>MECHS.find(m=>m.id===id)?.n||id).join(' · ');
+  // Scan accuracy
+  const correct=SCAN_Q.filter((_,i)=>G.scanAnswers[i]===SCAN_Q[i].c).length;
+  // Best crisis choices
+  const bestCrises=CRISES.filter((c,i)=>{const ans=G.crisisAnswers[i];if(ans===undefined)return false;const best=c.opts.reduce((a,b)=>tot(b.sc)>tot(a.sc)?b:a);return c.opts[ans]===best;}).length;
+
+  const items=[
+    [0,    `<div class="res-t1 reveal" id="r0">Das Spiel ist zu Ende.</div>`],
+    [1400, `<div class="res-t2 reveal" id="r1" style="font-size:clamp(1.3rem,3.8vw,2rem)">Normalerweise würde jetzt der Score stehen.</div>`],
+    [3000, `<div style="font-family:var(--fm);font-size:.7rem;color:var(--mt)" class="reveal" id="r2">Aber Vertrauen funktioniert nicht so.</div>`],
+    [4400, `<div class="twist-box reveal" id="r3">In echten Märkten entscheidet nicht der höchste Score, wer vertrauenswürdig ist. Es entscheidet die <strong>Konsistenz der Entscheidungen</strong>, die <strong>Offenheit für Trade-offs</strong> und die <strong>Bereitschaft, Verantwortung zu tragen</strong> — auch wenn es teuer wird.<br><br>Dein Trust Credential Score zeigt kein Ranking. Er zeigt ein <em>Profil</em>.</div>`],
+    [6200, `<div class="score-card reveal" id="r4">
+      <div class="sc-grade" style="color:${gcol}">${grade}</div>
+      <div class="sc-label">Trust Credential Score · ${G.name}</div>
+      <div style="font-family:var(--fd);font-size:2.3rem;color:${gcol};margin:10px 0">${total} <span style="font-size:.9rem;color:var(--mt)">Punkte</span></div>
+      <div class="sc-bars">
+        ${['int','fai','tra','res'].map(k=>`<div class="sc-bar-row">
+          <span class="sc-bar-lbl" style="color:${TCC[k]}">${TCL[k]}</span>
+          <div class="sc-bar-wrap"><div class="sc-bar-fill" style="width:${Math.min((G.tcs[k]||0)/16*100,100)}%;background:${TCC[k]}"></div></div>
+          <span class="sc-bar-val" style="color:${TCC[k]}">${G.tcs[k]||0}</span>
+        </div>`).join('')}
+      </div>
+      <div style="font-family:var(--fm);font-size:.56rem;color:var(--mt);margin-top:14px;display:flex;gap:16px;flex-wrap:wrap">
+        <span>Trust Scan: <strong style="color:var(--txt)">${correct}/${SCAN_Q.length}</strong> richtig</span>
+        <span>Beste Krisenentscheidung: <strong style="color:var(--txt)">${bestCrises}/${CRISES.length}</strong></span>
+      </div>
+    </div>`],
+    [8000, `<div class="profile-box reveal" id="r5">
+      <div class="prof-title">◈ Dein Trust-Profil</div>
+      <div class="prof-line"><strong>Stärkste Dimension:</strong> ${TCL[strongest]} — ${prof[strongest].s}</div>
+      <div class="prof-line"><strong>Ausbaufähig:</strong> ${TCL[weakest]} — ${prof[weakest].w}</div>
+      <div class="prof-line"><strong>Deine Architektur:</strong> ${mechNames}</div>
+      <div class="prof-line"><strong>Charakteristisches Muster:</strong> ${strongest==='int'?'Du bevorzugst klare Regeln und Konsequenz.':strongest==='fai'?'Du denkst zuerst an die schwächste Partei im System.':strongest==='tra'?'Du glaubst, dass sichtbare Systeme bessere Systeme sind.':'Du baust Systeme, die Fehler überleben.'}</div>
+    </div>`],
+    [9800, `<div class="quote-box reveal" id="r6">„Die entscheidende Frage digitaler Märkte ist nicht, ob Vertrauen wichtig ist. Die entscheidende Frage ist, ob es hier verdient, erzwungen, simuliert oder abgeschöpft wird."<br><span style="font-family:var(--fm);font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brd2)">Wirtschafts- und digitale Ethik · Prof. Thomas Petzold Ph.D.</span></div>`],
+    [11200,`<div class="reveal" id="r7" style="margin-top:24px"><button class="btn bg2" onclick="location.reload()">↺ Neu starten</button></div>`],
+  ];
+
+  document.getElementById('resWrap').innerHTML=items.map(([,h])=>h).join('');
+  items.forEach(([delay],i)=>setTimeout(()=>document.getElementById('r'+i)?.classList.add('on'),delay));
+}
+</script>
+</body>
+</html>
