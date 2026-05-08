@@ -236,6 +236,14 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
     <div class="tagline">Edition: Wirtschafts- und digitale Ethik</div>
     <div class="lobby-desc">Du wirst in vier Phasen Vertrauenssignale erkennen, Krisenentscheidungen treffen, echte Wertekonflikte navigieren und ein Vertrauenssystem bauen. Jede Entscheidung hinterlässt eine Spur. Was am Ende sichtbar wird, erfährst du dann.</div>
     <div class="lobby-note">⏱ Einplanbare Zeit: 30–45 Minuten · Lies alles sorgfältig — es lohnt sich</div>
+    <div id="resumeBox" style="display:none;background:rgba(56,197,255,.07);border:1px solid rgba(56,197,255,.28);border-radius:8px;padding:14px 18px;max-width:360px;width:100%;text-align:left;margin-bottom:12px">
+      <div style="font-family:var(--fm);font-size:.56rem;color:var(--blue);letter-spacing:.12em;text-transform:uppercase;margin-bottom:7px">◈ Spielstand gefunden</div>
+      <div style="font-size:.82rem;color:var(--txt);margin-bottom:11px">Du hast bereits als <strong id="resumeName" style="color:var(--gold)"></strong> gespielt. Einfach weitermachen?</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn bg2" onclick="resumeGame()" style="padding:8px 16px;font-size:.58rem">Weiterspielen →</button>
+        <button class="btn" onclick="clearResume()" style="padding:8px 14px;font-size:.58rem;color:var(--mt);border-color:var(--brd)">Neu starten</button>
+      </div>
+    </div>
     <div class="lobby-box">
       <div class="lb-lbl">Dein Name</div>
       <input class="inp" id="playerName" type="text" placeholder="Name oder Kürzel …" maxlength="28" onkeydown="if(event.key==='Enter')startGame()">
@@ -605,6 +613,51 @@ const G={
   archPicks:[],refI:0,refAnswers:{}
 };
 
+// ── PERSISTENCE ──────────────────────────────
+const SAVE_KEY='ta_wude_s4';
+function saveG(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({
+    name:G.name,tcs:G.tcs,maxTCS:G.maxTCS,
+    scanI:G.scanI,scanAnswers:G.scanAnswers,
+    crisisI:G.crisisI,crisisAnswers:G.crisisAnswers,
+    dilI:G.dilI,dilAnswers:G.dilAnswers,
+    archPicks:G.archPicks,refI:G.refI,refAnswers:G.refAnswers,
+    phase:document.querySelector('.scr.on')?.id||'s-lobby'
+  }));}catch(e){}
+}
+function clearResume(){
+  localStorage.removeItem(SAVE_KEY);
+  document.getElementById('resumeBox').style.display='none';
+  document.getElementById('playerName').value='';
+}
+function resumeGame(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(!s||!s.name)return;
+    Object.assign(G,s);archPicks=[...G.archPicks];
+    document.getElementById('tbName').textContent=G.name;
+    document.getElementById('topbar').classList.add('on');
+    document.getElementById('pbar').classList.add('on');
+    document.getElementById('pdots').classList.add('on');
+    updateHUD();
+    const ph=s.phase||'s-scan';
+    if(ph==='s-scan'){phaseDots(1);document.getElementById('tbPh').textContent='Phase 01 · Scan';initScan();}
+    else if(ph==='s-crisis'){phaseDots(2);document.getElementById('tbPh').textContent='Phase 02 · Krisen';initCrisis();}
+    else if(ph==='s-dilemma'){phaseDots(3);document.getElementById('tbPh').textContent='Phase 03 · Dilemmata';initDilemma();}
+    else if(ph==='s-arch'){phaseDots(4);document.getElementById('tbPh').textContent='Phase 04 · Architektur';initArch();}
+    else{phaseDots(1);document.getElementById('tbPh').textContent='Phase 01 · Scan';initScan();}
+  }catch(e){}
+}
+function checkResume(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+    if(!s||!s.name||s.phase==='s-results')return;
+    const box=document.getElementById('resumeBox');
+    const nm=document.getElementById('resumeName');
+    if(box&&nm){nm.textContent=s.name;box.style.display='block';}
+  }catch(e){}
+}
+
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');}
 function addTCS(pts){Object.keys(pts).forEach(k=>G.tcs[k]=(G.tcs[k]||0)+(pts[k]||0));updateHUD();}
 function updateHUD(){
@@ -635,6 +688,7 @@ function startGame(){
   document.getElementById('pbar').classList.add('on');
   document.getElementById('pdots').classList.add('on');
   phaseDots(1);document.getElementById('tbPh').textContent='Phase 01 · Scan';
+  saveG();
   initScan();
 }
 
@@ -716,10 +770,11 @@ function pickScan(k){
   if(G.scanAnswers[G.scanI]!==undefined)return;
   G.scanAnswers[G.scanI]=k;
   if(k===SCAN_Q[G.scanI].c)addTCS(STCS[k]);
+  saveG();
   renderScan();
 }
 function nextScan(){G.scanI++;renderScan();}
-function goToCrisis(){phaseDots(2);document.getElementById('tbPh').textContent='Phase 02 · Krisen';initCrisis();}
+function goToCrisis(){phaseDots(2);document.getElementById('tbPh').textContent='Phase 02 · Krisen';saveG();initCrisis();}
 
 // ═══════════════════════════════════════════════
 // PHASE 2: KRISENRAUM
@@ -784,7 +839,7 @@ function pickCrisis(i){
   if(G.crisisAnswers[G.crisisI]!==undefined)return;
   G.crisisAnswers[G.crisisI]=i;
   addTCS(CRISES[G.crisisI].opts[i].sc);
-  // Show feedback
+  saveG();
   const fb=document.getElementById('crfb'+G.crisisI);
   if(fb)fb.style.display='block';
   // Style option buttons
@@ -805,7 +860,7 @@ function pickCrisis(i){
   countdownBtn(nb,10,label,fn);
 }
 function nextCrisis(){G.crisisI++;renderCrisis();}
-function goToDilemma(){phaseDots(3);document.getElementById('tbPh').textContent='Phase 03 · Dilemmata';initDilemma();}
+function goToDilemma(){phaseDots(3);document.getElementById('tbPh').textContent='Phase 03 · Dilemmata';saveG();initDilemma();}
 
 // ═══════════════════════════════════════════════
 // PHASE 3: DILEMMATA
@@ -859,6 +914,7 @@ function renderDilemma(){
 function pickDil(i){
   if(G.dilAnswers[G.dilI]!==undefined)return;
   G.dilAnswers[G.dilI]=i;
+  saveG();
   document.querySelectorAll('#dilopt'+G.dilI+' .dilo').forEach((el,j)=>{el.classList.add('off');if(j===i)el.classList.add('sel');});
   document.getElementById('dilopt'+G.dilI).classList.add('on');
   const r=document.getElementById('dilr'+G.dilI);
@@ -872,7 +928,7 @@ function pickDil(i){
   countdownBtn(nb,20,label,fn);
 }
 function nextDil(){G.dilI++;renderDilemma();}
-function goToArch(){phaseDots(4);document.getElementById('tbPh').textContent='Phase 04 · Architektur';initArch();}
+function goToArch(){phaseDots(4);document.getElementById('tbPh').textContent='Phase 04 · Architektur';saveG();initArch();}
 
 // ═══════════════════════════════════════════════
 // PHASE 4: ARCHITEKTUR + REFLEXION
@@ -912,6 +968,7 @@ function submitArch(){
   if(archPicks.length<3)return;
   G.archPicks=archPicks;
   archPicks.forEach(id=>{const m=MECHS.find(x=>x.id===id);if(m)addTCS({[m.str]:2});});
+  saveG();
   renderReflection();
 }
 
@@ -953,6 +1010,7 @@ function renderReflection(){
 function pickRef(i){
   if(G.refAnswers[G.refI]!==undefined)return;
   G.refAnswers[G.refI]=i;
+  saveG();
   document.querySelectorAll('#rqopts'+G.refI+' .refo').forEach((el,j)=>{el.classList.add('off');if(j===i)el.classList.add('sel');});
   const fb=document.createElement('div');fb.className='fb-main';fb.style.marginTop='10px';fb.style.display='block';
   fb.textContent=REF_QS[G.refI].fb;
@@ -1031,6 +1089,7 @@ function closeLit(){
 }
 // ═══════════════════════════════════════════════
 function showResults(){
+  localStorage.removeItem(SAVE_KEY); // game complete — clear saved state
   show('s-results');
   document.getElementById('tbPh').textContent='Auswertung';
   document.getElementById('pdots').classList.remove('on');
@@ -1090,6 +1149,9 @@ function showResults(){
   document.getElementById('resWrap').innerHTML=items.map(([,h])=>h).join('');
   items.forEach(([delay],i)=>setTimeout(()=>document.getElementById('r'+i)?.classList.add('on'),delay));
 }
+
+// Init
+checkResume();
 </script>
 </body>
 </html>
